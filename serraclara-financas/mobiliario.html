@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SerraClara — Contribuintes &amp; Dívida Ativa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- CORREÇÃO (2026-08-10): aplica a classe de tema ANTES do CSS/resto da página renderizar
+     (o script principal, js/app.js, só roda no fim do <body>) — sem isso, a página pisca
+     rápido no tema escuro (padrão do :root) antes de trocar pro claro. Mesma lógica de
+     aplicarTema() em app.js, só que adiantada; app.js continua sendo a fonte da verdade pro
+     resto da sessão (clique no botão, etc.).
+     CORREÇÃO (2026-08-10, 2ª rodada): a chave do localStorage mudou de
+     "serraclara_tema" pra "serraclara_tema_v2" — o Davi tinha clicado no toggle em
+     algum momento anterior (quando o padrão ainda era escuro), então o navegador dele já
+     tinha "dark" salvo na chave antiga, e isso sobrescrevia silenciosamente o novo padrão
+     claro. Trocar a chave dá um reset limpo pra todo mundo sem precisar limpar o navegador
+     na mão. -->
+<script>(function(){try{if(localStorage.getItem("serraclara_tema_v2")!=="dark"){document.documentElement.classList.add("theme-light");}}catch(e){document.documentElement.classList.add("theme-light");}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- CORREÇÃO (2026-08-10): Poppins adicionada como fonte do tema claro (ver
+     "html.theme-light body" em style.css); o tema escuro continua com Figtree/JetBrains
+     Mono, sem mudar nada nele. -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css?v=20261002b">
+</head>
+<body>
+
+<div class="app-shell">
+<aside class="sidebar">
+<nav class="nav-wrap">
+  <a class="tab" href="inicio.html"><i class="ti ti-home"></i>Início</a>
+  <a class="tab" href="index.html"><i class="ti ti-users"></i>Contribuintes</a>
+  <a class="tab" href="imobiliario.html"><i class="ti ti-home-dollar"></i>Imobiliário</a>
+  <a class="tab active" href="mobiliario.html"><i class="ti ti-building-store"></i>Mobiliário</a>
+  <a class="tab" href="outros-tributos.html"><i class="ti ti-receipt-2"></i>Outros Tributos</a>
+  <a class="tab" href="divida-ativa.html"><i class="ti ti-gavel"></i>Dívida Ativa</a>
+  <a class="tab" href="cobranca.html"><i class="ti ti-alert-triangle"></i>Cobrança</a>
+  <a class="tab" href="cobranca-amigavel.html"><i class="ti ti-speakerphone"></i>Cobrança Amigável</a>
+  <a class="tab" href="acao-fiscal.html"><i class="ti ti-clipboard-check"></i>Ação Fiscal</a>
+  <a class="tab" href="certidoes-emitidas.html"><i class="ti ti-certificate"></i>Certidões Emitidas</a>
+  <a class="tab" href="compensacoes.html"><i class="ti ti-transfer"></i>Compensações</a>
+  <a class="tab" href="recuperacao-debitos.html"><i class="ti ti-report-money"></i>Recuperação de Débitos</a>
+  <a class="tab" href="baixas-contabeis.html"><i class="ti ti-file-off"></i>Baixas Contábeis</a>
+  <a class="tab" href="protestos.html"><i class="ti ti-stamp"></i>Protestos</a>
+</nav>
+</aside>
+<div class="main-content">
+
+<div class="ribbon">
+  <div class="ribbon-item"><span class="rdot warn" id="ribbonApiDot"></span> API</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item"><i class="ti ti-building-bank"></i> Secretaria de Finanças &middot; Serra Clara</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item" id="ribbonClock"><i class="ti ti-clock"></i> —</div>
+  <div class="ribbon-right">SerraClara</div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner" style="justify-content:center;">
+    <div style="display:flex; align-items:center; gap:16px;">
+      
+      <div>
+        <p class="brand-eyebrow">Secretaria de Finança Serra Clara  &middot; Registro Municipal</p>
+        <h1 class="brand-title">Contribuintes &amp; Dívida Ativa</h1>
+        <p class="brand-sub">Desenvolvido por Davi Linares </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CORREÇÃO (2026-08-10): cada item do menu virou uma página HTML própria (pedido do
+     Davi: "separa tudo, deixa no index os menus pra chamar as páginas" — facilita
+     manutenção, em vez de tudo dentro de um único index.html gigante com abas escondidas via
+     CSS). O menu (<nav class="nav-wrap">) agora navega de verdade entre index.html
+     (Contribuintes), imobiliario.html, mobiliario.html, outros-tributos.html,
+     divida-ativa.html, cobranca.html e acao-fiscal.html. Todas compartilham o mesmo css/style.css e
+     js/app.js — as funções de app.js checam a existência de cada elemento (ver on()/pageHas()
+     no topo do arquivo) antes de mexer nele, então rodar o mesmo app.js em páginas diferentes
+     é seguro. Mobiliário, Outros Tributos, Dívida Ativa e Cobrança continuam só placeholder
+     "em construção" — pedido do Davi pra não montar SQL/dado novo ainda, só deixar a
+     navegação pronta. -->
+
+
+<div class="wrap">
+
+    <section class="section active" id="tab-mobiliario">
+    <!-- NOVO (17/08/2026): Mobiliário (pedido do Davi: "começar a parte do mobiliário").
+         Levantamento completo dos requisitos feito antes de escrever qualquer SQL — ver
+         js/investigar-mobiliario-schema.js até v8. 2ª rodada (mesmo dia): Lançado/Arrecadado
+         JÁ validados pelo Davi; Aberto/Inadimplência/Evolução (5 anos) construídos com a
+         MESMA metodologia (sem filtro de NroParcela/Situacao). 3ª rodada (mesmo dia): sub-
+         aba "MOBILIÁRIO" (cadastro) inspecionada campo a campo (clicando em cada elemento,
+         inclusive "Empresas por Segmento") e replicada aqui. Backend dos endpoints
+         /api/mobiliario/cadastro/* fechado em 18/08/2026 (Saldo Empresarial, Empresas por
+         Segmento + drill-down, Evolução das Empresas Encerradas, Consultar Empresa, MEI —
+         ver MobiliarioController e App\Console\Commands\CalcularMobiliarioCadastro*). -->
+    <div class="subnav-wrap" data-grupo="mobiliario">
+      <div class="subtab active" onclick="showSubTab('mobiliario','cad',this)">MOBILIÁRIO</div>
+      <div class="subtab" onclick="showSubTab('mobiliario','tfe',this)">TFE</div>
+      <div class="subtab" onclick="showSubTab('mobiliario','tfhs',this)">TFHS</div>
+      <div class="subtab" onclick="showSubTab('mobiliario','iss',this)">ISS</div>
+    </div>
+
+    <!-- Sub-aba "MOBILIÁRIO" (cadastro), inspecionada campo a campo em 17/08/2026 (filtros
+         Exercício/Mês/Situação, os 5 KPIs, os 4 gráficos, "Empresas por Segmento" clicável —
+         abre lista buscável de empresas daquele segmento, sem drill-down além disso —
+         "Consultar Empresa" e o widget de MEIs). Backend fechado em 18/08/2026 — depende de
+         rodar os Artisan commands mobiliario:calcular-cadastro-kpis/saldo/segmentos/
+         encerradas (+ mobiliario:calcular-mei, reaproveitado pelo widget de MEI) pra popular
+         os caches (ver Bat/rodar-todos-agendado.bat, passos 44-49). Achados da investigação
+         (js/investigar-mobiliario-v3.js): dbo.Ccm é o cadastro (Situacao com os mesmos 5
+         valores do filtro), dbo.Grupos faz o lookup de IdGrupo->segmento (ex: IdGrupo=3
+         "PRESTADOR DE SERVIÇOS" = 8.021 empresas). -->
+    <div class="subsection active" data-grupo="mobiliario" id="subtab-mobiliario-cad">
+      <div class="iptu-wrap">
+        <div class="iptu-wrap-head">
+          <span class="iptu-title">Cadastro Mobiliário</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select id="mobCadAnoFiltro" class="iptu-ano-filtro">
+              <option value="">Carregando anos...</option>
+            </select>
+            <select id="mobCadMesFiltro" class="iptu-ano-filtro">
+              <option value="">Mês: Ano todo</option>
+            </select>
+            <select id="mobCadSituacaoFiltro" class="iptu-ano-filtro">
+              <option value="">Situação: Todas</option>
+              <option value="Ativo">Ativo</option>
+              <option value="Cancelado">Cancelado</option>
+              <option value="Suspenso">Suspenso</option>
+              <option value="Inativo">Inativo</option>
+              <option value="Baixado">Baixado</option>
+            </select>
+            <button id="mobCadBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+            <button id="mobCadBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            <span class="iptu-updated">Dados atualizados em <b id="mobCadUpdatedAt">—</b></span>
+          </div>
+        </div>
+
+        <div class="iptu-kpi-row">
+          <div class="iptu-kpi-card iptu-c-lancado" id="mobCadTotalCard" style="cursor:pointer;" title="Clique para ver a lista de empresas cadastradas">
+            <p class="iptu-kpi-label">Empresas Cadastradas</p>
+            <p class="iptu-kpi-value mono" id="mobCadTotal">—</p>
+            <p class="iptu-kpi-foot" id="mobCadTotalFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-arrecadado">
+            <p class="iptu-kpi-label">Empresas Ativas</p>
+            <p class="iptu-kpi-value mono" id="mobCadAtivas">—</p>
+            <p class="iptu-kpi-foot" id="mobCadAtivasFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-isento">
+            <p class="iptu-kpi-label">Aberturas no Exercício</p>
+            <p class="iptu-kpi-value mono" id="mobCadAberturas">—</p>
+            <p class="iptu-kpi-foot" id="mobCadAberturasFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-suspenso">
+            <p class="iptu-kpi-label">Encerramentos no Exercício</p>
+            <p class="iptu-kpi-value mono" id="mobCadEncerramentos">—</p>
+            <p class="iptu-kpi-foot" id="mobCadEncerramentosFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-aberto">
+            <p class="iptu-kpi-label">ISS Arrecadado</p>
+            <p class="iptu-kpi-value mono" id="mobCadIssArrecadado">—</p>
+            <p class="iptu-kpi-foot" id="mobCadIssArrecadadoFoot">&nbsp;</p>
+          </div>
+        </div>
+        <p style="font-size:10.5px; color:var(--ink-dim); margin:12px 4px 0;">"Empresas Cadastradas" = todo o histórico de dbo.Ccm (não filtra exercício). "Aberturas"/"Encerramentos" = DtInicioAtividade/DtEncerramento no exercício selecionado. "ISS Arrecadado" é o mesmo valor da sub-aba ISS, só reexibido aqui como o principal tributo do cadastro mobiliário.</p>
+
+        <!-- Lista de "Empresas Cadastradas" (18/08/2026, pedido do Davi: clicar no KPI abre a
+             tela com os dados da empresa, "mesmo modelo do Contribuinte") — painel inline
+             (toggle, não modal) espelhando #tabelaContribuintesWrap de index.html: busca +
+             filtro de situação + tabela paginada client-side (25/página) sobre o cache
+             completo (cache-mobiliario-cadastro-lista.json, ~37 mil linhas). -->
+        <div id="mobCadListaWrap" style="display:none; margin-top:14px;">
+          <div class="panel">
+            <h3 style="margin:0 0 10px;">Empresas Cadastradas</h3>
+            <div class="controls">
+              <input type="search" id="mobCadListaBusca" placeholder="Buscar por nome, documento ou segmento...">
+              <select id="mobCadListaSituacao">
+                <option value="">Situação: todas</option>
+                <option value="Ativo">Ativo</option>
+                <option value="Cancelado">Cancelado</option>
+                <option value="Suspenso">Suspenso</option>
+                <option value="Inativo">Inativo</option>
+                <option value="Baixado">Baixado</option>
+              </select>
+              <label class="chip-toggle">
+                <input type="checkbox" id="mobCadListaOnlyDivida"> Só com dívida ativa
+              </label>
+              <span class="result-count" id="mobCadListaResultCount"></span>
+            </div>
+            <div class="table-panel">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Empresa</th>
+                    <th>Situação</th>
+                    <th>Segmento</th>
+                    <th>Endereço</th>
+                    <th>Contato</th>
+                    <th>Dívida Ativa</th>
+                  </tr>
+                </thead>
+                <tbody id="mobCadListaTableBody"></tbody>
+              </table>
+              <div class="empty-filtered" id="mobCadListaEmptyFiltered" style="display:none;">Nenhuma empresa encontrada com esses filtros.</div>
+              <div class="pager">
+                <span id="mobCadListaPagerInfo">&nbsp;</span>
+                <div class="pages">
+                  <button id="mobCadListaPagerPrev">&larr; Anterior</button>
+                  <span id="mobCadListaPagerNum" class="mono">1 / 1</span>
+                  <button id="mobCadListaPagerNext">Próxima &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="iptu-evol-card" style="margin-top:14px;">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">ISS Arrecadado por Ano</span>
+          </div>
+          <div style="height:260px;">
+            <canvas id="mobCadIssPorAnoChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobCadIssPorAnoNote">Carregando...</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="itbi-insights-card">
+            <div class="itbi-insights-head">
+              <span class="itbi-insights-icon">◎</span>
+              <span class="itbi-insights-title">Insights de Mobiliário</span>
+            </div>
+            <ul class="itbi-insights-list" id="mobCadInsightsList">
+              <li>Carregando...</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0;">Saúde do Cadastro</h3>
+            <p class="panel-sub" style="margin:4px 0 10px;">% empresas ativas na base</p>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobCadSaudeGauge"></canvas>
+              <div id="mobCadSaudeCentro" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:10px; pointer-events:none;">
+                <span style="font-size:22px; font-weight:700;" id="mobCadSaudePct">—</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;">
+              <span style="color:var(--good, #2ecc71);"><b id="mobCadSaudeAtivas">—</b> Ativas</span>
+              <span style="color:var(--bad, #ff5f5f);"><b id="mobCadSaudeInativas">—</b> Inativas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="iptu-evol-card" style="margin-top:14px;">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Saldo Empresarial</span>
+            <span style="font-size:11px; color:var(--ink-dim);">Aberturas − Encerramentos por ano</span>
+          </div>
+          <div style="height:260px;">
+            <canvas id="mobCadSaldoChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobCadSaldoNote">Carregando...</p>
+        </div>
+
+        <div class="panel" style="margin-top:14px;" id="mobCadSegmentoPanel">
+          <h3 style="margin:0;">Empresas por Segmento</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">Clique num segmento pra ver as empresas.</p>
+          <div id="mobCadSegmentoLista">
+            <p class="iptu-evol-note">Carregando...</p>
+          </div>
+          <!-- Painel de drill-down (nome do segmento + busca + lista de empresas) — abre no
+               lugar da lista. -->
+          <div id="mobCadSegmentoDrill" style="display:none;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+              <button id="mobCadSegmentoVoltarBtn" style="border:none; background:none; cursor:pointer; font-size:16px;">←</button>
+              <b id="mobCadSegmentoNome"></b>
+            </div>
+            <input type="text" id="mobCadSegmentoBusca" class="iptu-bairro-busca" placeholder="Buscar empresa neste segmento..." style="width:100%; margin-bottom:10px;">
+            <div id="mobCadSegmentoEmpresas" style="max-height:320px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="iptu-evol-card" style="margin-top:14px;">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Evolução das Empresas Encerradas</span>
+          </div>
+          <p class="panel-sub" style="margin:0 4px 10px;">Empresas que fecharam oficialmente (com data de encerramento registrada), por ano — variação vs o ano anterior.</p>
+          <div class="iptu-kpi-row" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="iptu-kpi-card iptu-c-suspenso">
+              <p class="iptu-kpi-label">Encerradas no Período</p>
+              <p class="iptu-kpi-value mono" id="mobCadEncerradasPeriodo">—</p>
+            </div>
+            <div class="iptu-kpi-card iptu-c-suspenso">
+              <p class="iptu-kpi-label">Encerradas no Exercício</p>
+              <p class="iptu-kpi-value mono" id="mobCadEncerradasExercicio">—</p>
+            </div>
+            <div class="iptu-kpi-card iptu-c-suspenso">
+              <p class="iptu-kpi-label">Variação vs Ano Anterior</p>
+              <p class="iptu-kpi-value mono" id="mobCadEncerradasVariacao">—</p>
+            </div>
+          </div>
+          <div style="height:220px; margin-top:10px;">
+            <canvas id="mobCadEncerradasChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobCadEncerradasNote">Carregando...</p>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Consultar Empresa</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">Buscar por nome/razão social ou CNPJ/CPF — mesmo padrão do "Cadastro Imobiliário" em Imobiliário.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <select id="mobCadConsultaTipo" class="iptu-ano-filtro">
+              <option value="nome">Nome</option>
+              <option value="documento">CNPJ/CPF</option>
+            </select>
+            <input type="text" id="mobCadConsultaBusca" class="iptu-bairro-busca" placeholder="Razão social ou nome fantasia..." style="flex:1; min-width:220px;">
+          </div>
+          <div id="mobCadConsultaExportBtns" style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+            <button id="mobCadConsultaBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+            <button id="mobCadConsultaBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            <span style="font-size:11px; color:var(--ink-dim);">Sem busca preenchida, baixa o cadastro inteiro (~37 mil empresas). Com busca, baixa só o que apareceu.</span>
+          </div>
+          <div id="mobCadConsultaResultado" style="margin-top:10px;">
+            <p class="iptu-evol-note">Digite pra buscar.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Análise de Enquadramento vs Lançamento (MEIs)</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">MEIs ativos no cadastro × MEIs com TFE lançado, por exercício.</p>
+          <div class="iptu-resumo-row" style="grid-template-columns: 1fr;">
+            <div class="iptu-resumo-chip" style="text-align:left;">
+              <p class="iptu-resumo-label" style="margin-bottom:2px;">MEIs enquadrados no cadastro (situação Ativo)</p>
+              <p class="iptu-resumo-value mono" id="mobCadMeiTotal" style="font-size:22px;">—</p>
+            </div>
+          </div>
+          <div id="mobCadMeiPorAno" style="margin-top:10px;">
+            <p class="iptu-evol-note">Carregando...</p>
+          </div>
+          <p style="font-size:10.5px; color:var(--ink-dim); margin:10px 4px 0;">Enquadramento: TpEmpresa = 'MEI' no cadastro mobiliário. Lançamento: guias de TFE (CodTributo 2002) lançadas no exercício, vinculadas à mesma empresa.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection" data-grupo="mobiliario" id="subtab-mobiliario-tfe">
+      <div class="iptu-wrap">
+        <div class="iptu-wrap-head">
+          <span class="iptu-title">Taxa de Fiscalização de Estabelecimento (TFE)</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select id="mobTfeAnoFiltro" class="iptu-ano-filtro">
+              <option value="">Carregando anos...</option>
+            </select>
+            <button id="mobTfeBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+            <button id="mobTfeBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            <span class="iptu-updated">Dados atualizados em <b id="mobTfeUpdatedAt">—</b></span>
+          </div>
+        </div>
+        <div class="iptu-kpi-row">
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Total Lançado</p>
+            <p class="iptu-kpi-value mono" id="mobTfeLancado">—</p>
+            <p class="iptu-kpi-foot" id="mobTfeLancadoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-arrecadado">
+            <p class="iptu-kpi-label">Total Arrecadado</p>
+            <p class="iptu-kpi-value mono" id="mobTfeArrecadado">—</p>
+            <p class="iptu-kpi-foot" id="mobTfeArrecadadoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-aberto">
+            <p class="iptu-kpi-label">Total em Aberto</p>
+            <p class="iptu-kpi-value mono" id="mobTfeAberto">—</p>
+            <p class="iptu-kpi-foot" id="mobTfeAbertoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-inadimplencia">
+            <p class="iptu-kpi-label">Inadimplência</p>
+            <p class="iptu-kpi-value mono" id="mobTfeInadimplencia">—</p>
+            <p class="iptu-kpi-foot" id="mobTfeInadimplenciaFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-isento">
+            <p class="iptu-kpi-label">Isenção</p>
+            <p class="iptu-kpi-value mono" id="mobTfeIsencao">R$ 0,00</p>
+            <p class="iptu-kpi-foot" id="mobTfeIsencaoFoot">do lançado 0,0% — sem isenções identificadas na base</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Arrecadado (período)</p>
+            <p class="iptu-kpi-value mono" id="mobTfeArrecPeriodo">—</p>
+            <p class="iptu-kpi-foot" id="mobTfeArrecPeriodoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-suspenso" id="mobTfeArrecAnterioresCard" style="cursor:pointer;" title="Clique para ver quem pagou">
+            <p class="iptu-kpi-label">Arrecadado de Exercícios Anteriores</p>
+            <p class="iptu-kpi-value mono" id="mobTfeArrecAnteriores">—</p>
+            <p class="iptu-kpi-foot" id="mobTfeArrecAnterioresFoot">&nbsp;</p>
+          </div>
+        </div>
+        <p style="font-size:10.5px; color:var(--ink-dim); margin:12px 4px 0;">TFE (CodTributo 2002, SetorOrigem='Mobiliario'). Valores do exercício corrente. "Aberto" = a vencer + vencido; "Inadimplência" = só o vencido. "Arrecadado (período)" = soma do Arrecadado de TODOS os exercícios (acumulado histórico). "Arrecadado de Exercícios Anteriores" = dinheiro recebido no exercício selecionado referente a guias de OUTROS exercícios (dívida antiga quitada agora) — clique para ver quem pagou. Atualizado automaticamente todo dia às 20h (agendador do Windows), não em tempo real.</p>
+
+        <div class="iptu-evol-card">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Evolução do TFE</span>
+          </div>
+          <div style="height:280px;">
+            <canvas id="mobTfeEvolucaoChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobTfeEvolucaoNote">Ainda não calculado. Atualiza automaticamente todo dia às 20h (ou rode <span class="mono">php artisan mobiliario:calcular-evolucao</span> pelo terminal pra adiantar).</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="itbi-insights-card">
+            <div class="itbi-insights-head">
+              <span class="itbi-insights-icon">◎</span>
+              <span class="itbi-insights-title">Insights de TFE</span>
+            </div>
+            <ul class="itbi-insights-list" id="mobTfeInsightsList">
+              <li>Ainda não calculado.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0;">Eficiência de Arrecadação</h3>
+            <p class="panel-sub" style="margin:4px 0 10px;">% do lançado arrecadado no exercício</p>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobTfeEficienciaGauge"></canvas>
+              <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:10px; pointer-events:none;">
+                <span style="font-size:22px; font-weight:700;" id="mobTfeEficienciaPct">—</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;">
+              <span style="color:var(--good, #2ecc71);"><b id="mobTfeEficienciaArrecadado">—</b> Arrecadado</span>
+              <span style="color:var(--bad, #ff5f5f);"><b id="mobTfeEficienciaInadimplencia">—</b> Inadimplência</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="iptu-evol-card">
+            <div class="iptu-evol-head">
+              <span class="iptu-evol-title">Inadimplência por Exercício</span>
+              <span style="font-size:11px; color:var(--ink-dim);">Saldo devedor</span>
+            </div>
+            <div style="height:220px;">
+              <canvas id="mobTfeInadimplenciaChart"></canvas>
+            </div>
+          </div>
+          <div class="iptu-evol-card">
+            <div class="iptu-evol-head">
+              <span class="iptu-evol-title">Composição do Lançado</span>
+            </div>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobTfeComposicaoDonut"></canvas>
+            </div>
+            <div id="mobTfeComposicaoLegenda" style="margin-top:10px; font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Exercícios de Taxa de Fiscalização de Estabelecimento</h3>
+          <div id="mobTfeExerciciosTabela" style="margin-top:10px; overflow-x:auto;">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Taxa de Fiscalização por Segmento</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">TFE lançado por segmento da empresa (cadastro mobiliário) — exercício corrente.</p>
+          <div id="mobTfeSegmentoLista">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Análise de Enquadramento vs Lançamento (MEIs)</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">MEIs ativos no cadastro × MEIs com TFE lançado, por exercício.</p>
+          <div class="iptu-resumo-row" style="grid-template-columns: 1fr;">
+            <div class="iptu-resumo-chip" style="text-align:left;">
+              <p class="iptu-resumo-label" style="margin-bottom:2px;">MEIs enquadrados no cadastro (situação Ativo)</p>
+              <p class="iptu-resumo-value mono" id="mobTfeMeiTotal" style="font-size:22px;">—</p>
+            </div>
+          </div>
+          <div id="mobTfeMeiPorAno" style="margin-top:10px;">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection" data-grupo="mobiliario" id="subtab-mobiliario-tfhs">
+      <div class="iptu-wrap">
+        <div class="iptu-wrap-head">
+          <span class="iptu-title">Taxa de Fiscalização de Higiene e Saúde (TFHS)</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select id="mobTfhsAnoFiltro" class="iptu-ano-filtro">
+              <option value="">Carregando anos...</option>
+            </select>
+            <button id="mobTfhsBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+            <button id="mobTfhsBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            <span class="iptu-updated">Dados atualizados em <b id="mobTfhsUpdatedAt">—</b></span>
+          </div>
+        </div>
+        <div class="iptu-kpi-row">
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Total Lançado</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsLancado">—</p>
+            <p class="iptu-kpi-foot" id="mobTfhsLancadoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-arrecadado">
+            <p class="iptu-kpi-label">Total Arrecadado</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsArrecadado">—</p>
+            <p class="iptu-kpi-foot" id="mobTfhsArrecadadoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-aberto">
+            <p class="iptu-kpi-label">Total em Aberto</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsAberto">—</p>
+            <p class="iptu-kpi-foot" id="mobTfhsAbertoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-inadimplencia">
+            <p class="iptu-kpi-label">Inadimplência</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsInadimplencia">—</p>
+            <p class="iptu-kpi-foot" id="mobTfhsInadimplenciaFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-isento">
+            <p class="iptu-kpi-label">Isenção</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsIsencao">R$ 0,00</p>
+            <p class="iptu-kpi-foot" id="mobTfhsIsencaoFoot">do lançado 0,0% — sem isenções identificadas na base</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Arrecadado (período)</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsArrecPeriodo">—</p>
+            <p class="iptu-kpi-foot" id="mobTfhsArrecPeriodoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-suspenso" id="mobTfhsArrecAnterioresCard" style="cursor:pointer;" title="Clique para ver quem pagou">
+            <p class="iptu-kpi-label">Arrecadado de Exercícios Anteriores</p>
+            <p class="iptu-kpi-value mono" id="mobTfhsArrecAnteriores">—</p>
+            <p class="iptu-kpi-foot" id="mobTfhsArrecAnterioresFoot">&nbsp;</p>
+          </div>
+        </div>
+        <p style="font-size:10.5px; color:var(--ink-dim); margin:12px 4px 0;">TFHS (CodTributo 2003, SetorOrigem='Mobiliario'). Valores do exercício corrente. "Arrecadado (período)" = soma do Arrecadado de TODOS os exercícios (acumulado histórico). "Arrecadado de Exercícios Anteriores" = dinheiro recebido no exercício selecionado referente a guias de OUTROS exercícios — clique para ver quem pagou. Atualizado automaticamente todo dia às 20h, não em tempo real.</p>
+
+        <div class="iptu-evol-card">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Evolução do TFHS</span>
+          </div>
+          <div style="height:280px;">
+            <canvas id="mobTfhsEvolucaoChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobTfhsEvolucaoNote">Ainda não calculado. Atualiza automaticamente todo dia às 20h (ou rode <span class="mono">php artisan mobiliario:calcular-evolucao</span> pelo terminal pra adiantar).</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="itbi-insights-card">
+            <div class="itbi-insights-head">
+              <span class="itbi-insights-icon">◎</span>
+              <span class="itbi-insights-title">Insights de TFHS</span>
+            </div>
+            <ul class="itbi-insights-list" id="mobTfhsInsightsList">
+              <li>Ainda não calculado.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0;">Eficiência de Arrecadação</h3>
+            <p class="panel-sub" style="margin:4px 0 10px;">% do lançado arrecadado no exercício</p>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobTfhsEficienciaGauge"></canvas>
+              <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:10px; pointer-events:none;">
+                <span style="font-size:22px; font-weight:700;" id="mobTfhsEficienciaPct">—</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;">
+              <span style="color:var(--good, #2ecc71);"><b id="mobTfhsEficienciaArrecadado">—</b> Arrecadado</span>
+              <span style="color:var(--bad, #ff5f5f);"><b id="mobTfhsEficienciaInadimplencia">—</b> Inadimplência</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="iptu-evol-card">
+            <div class="iptu-evol-head">
+              <span class="iptu-evol-title">Inadimplência por Exercício</span>
+              <span style="font-size:11px; color:var(--ink-dim);">Saldo devedor</span>
+            </div>
+            <div style="height:220px;">
+              <canvas id="mobTfhsInadimplenciaChart"></canvas>
+            </div>
+          </div>
+          <div class="iptu-evol-card">
+            <div class="iptu-evol-head">
+              <span class="iptu-evol-title">Composição do Lançado</span>
+            </div>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobTfhsComposicaoDonut"></canvas>
+            </div>
+            <div id="mobTfhsComposicaoLegenda" style="margin-top:10px; font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Exercícios de TFHS</h3>
+          <div id="mobTfhsExerciciosTabela" style="margin-top:10px; overflow-x:auto;">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Análise de Enquadramento vs Lançamento (MEIs)</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">MEIs ativos no cadastro × MEIs com TFHS lançado, por exercício.</p>
+          <div class="iptu-resumo-row" style="grid-template-columns: 1fr;">
+            <div class="iptu-resumo-chip" style="text-align:left;">
+              <p class="iptu-resumo-label" style="margin-bottom:2px;">MEIs enquadrados no cadastro (situação Ativo)</p>
+              <p class="iptu-resumo-value mono" id="mobTfhsMeiTotal" style="font-size:22px;">—</p>
+            </div>
+          </div>
+          <div id="mobTfhsMeiPorAno" style="margin-top:10px;">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection" data-grupo="mobiliario" id="subtab-mobiliario-iss">
+      <div class="iptu-wrap">
+        <div class="iptu-wrap-head">
+          <span class="iptu-title">ISS / ISSQN</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select id="mobIssAnoFiltro" class="iptu-ano-filtro">
+              <option value="">Carregando anos...</option>
+            </select>
+            <button id="mobIssBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+            <button id="mobIssBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            <span class="iptu-updated">Dados atualizados em <b id="mobIssUpdatedAt">—</b></span>
+          </div>
+        </div>
+        <div class="iptu-kpi-row">
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Total Lançado</p>
+            <p class="iptu-kpi-value mono" id="mobIssLancado">—</p>
+            <p class="iptu-kpi-foot" id="mobIssLancadoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-arrecadado">
+            <p class="iptu-kpi-label">Total Arrecadado</p>
+            <p class="iptu-kpi-value mono" id="mobIssArrecadado">—</p>
+            <p class="iptu-kpi-foot" id="mobIssArrecadadoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-aberto">
+            <p class="iptu-kpi-label">Total em Aberto</p>
+            <p class="iptu-kpi-value mono" id="mobIssAberto">—</p>
+            <p class="iptu-kpi-foot" id="mobIssAbertoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-inadimplencia">
+            <p class="iptu-kpi-label">Inadimplência</p>
+            <p class="iptu-kpi-value mono" id="mobIssInadimplencia">—</p>
+            <p class="iptu-kpi-foot" id="mobIssInadimplenciaFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-isento">
+            <p class="iptu-kpi-label">Isenção</p>
+            <p class="iptu-kpi-value mono" id="mobIssIsencao">R$ 0,00</p>
+            <p class="iptu-kpi-foot" id="mobIssIsencaoFoot">do lançado 0,0% — sem isenções identificadas na base</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Arrecadado (período)</p>
+            <p class="iptu-kpi-value mono" id="mobIssArrecPeriodo">—</p>
+            <p class="iptu-kpi-foot" id="mobIssArrecPeriodoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-suspenso" id="mobIssArrecAnterioresCard" style="cursor:pointer;" title="Clique para ver quem pagou">
+            <p class="iptu-kpi-label">Arrecadado de Exercícios Anteriores</p>
+            <p class="iptu-kpi-value mono" id="mobIssArrecAnteriores">—</p>
+            <p class="iptu-kpi-foot" id="mobIssArrecAnterioresFoot">&nbsp;</p>
+          </div>
+        </div>
+        <p style="font-size:10.5px; color:var(--ink-dim); margin:12px 4px 0;">ISS/ISSQN (CodTributo 3, 8, 301, 302, 303, 304, 33 — soma dos SetorOrigem 'Mobiliario', 'Contribuinte' e 'ccmtomadores', onde esse grupo de códigos aparece). Valores do exercício corrente. "Arrecadado (período)" = soma do Arrecadado de TODOS os exercícios (acumulado histórico). "Arrecadado de Exercícios Anteriores" = dinheiro recebido no exercício selecionado referente a guias de OUTROS exercícios (explica a diferença entre o "ISS Arrecadado" da aba Cadastro e o Arrecadado desta aba) — clique para ver quem pagou. Atualizado automaticamente todo dia às 20h, não em tempo real.</p>
+
+        <div class="iptu-evol-card">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Evolução do ISS</span>
+          </div>
+          <div style="height:280px;">
+            <canvas id="mobIssEvolucaoChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobIssEvolucaoNote">Ainda não calculado. Atualiza automaticamente todo dia às 20h (ou rode <span class="mono">php artisan mobiliario:calcular-evolucao</span> pelo terminal pra adiantar).</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="itbi-insights-card">
+            <div class="itbi-insights-head">
+              <span class="itbi-insights-icon">◎</span>
+              <span class="itbi-insights-title">Insights de ISS / ISSQN</span>
+            </div>
+            <ul class="itbi-insights-list" id="mobIssInsightsList">
+              <li>Ainda não calculado.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0;">Eficiência de Arrecadação</h3>
+            <p class="panel-sub" style="margin:4px 0 10px;">% do lançado arrecadado no exercício</p>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobIssEficienciaGauge"></canvas>
+              <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:10px; pointer-events:none;">
+                <span style="font-size:22px; font-weight:700;" id="mobIssEficienciaPct">—</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;">
+              <span style="color:var(--good, #2ecc71);"><b id="mobIssEficienciaArrecadado">—</b> Arrecadado</span>
+              <span style="color:var(--bad, #ff5f5f);"><b id="mobIssEficienciaInadimplencia">—</b> Inadimplência</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:14px;" class="mob-cad-grid">
+          <div class="iptu-evol-card">
+            <div class="iptu-evol-head">
+              <span class="iptu-evol-title">Inadimplência por Exercício</span>
+              <span style="font-size:11px; color:var(--ink-dim);">Saldo devedor</span>
+            </div>
+            <div style="height:220px;">
+              <canvas id="mobIssInadimplenciaChart"></canvas>
+            </div>
+          </div>
+          <div class="iptu-evol-card">
+            <div class="iptu-evol-head">
+              <span class="iptu-evol-title">Composição do Lançado</span>
+            </div>
+            <div style="height:180px; position:relative;">
+              <canvas id="mobIssComposicaoDonut"></canvas>
+            </div>
+            <div id="mobIssComposicaoLegenda" style="margin-top:10px; font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Exercícios de ISS / ISSQN</h3>
+          <div id="mobIssExerciciosTabela" style="margin-top:10px; overflow-x:auto;">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;" id="mobIssSegmentoPanel">
+          <h3 style="margin:0;">ISS por Segmento</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">ISS/ISSQN lançado por segmento da empresa — clique num segmento para ver os prestadores.</p>
+          <div id="mobIssSegmentoLista">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+          <div id="mobIssSegmentoDrill" style="display:none;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+              <button id="mobIssSegmentoVoltarBtn" style="border:none; background:none; cursor:pointer; font-size:16px;">←</button>
+              <b id="mobIssSegmentoNome"></b>
+            </div>
+            <input type="text" id="mobIssSegmentoBusca" class="iptu-bairro-busca" placeholder="Buscar prestador neste segmento..." style="width:100%; margin-bottom:10px;">
+            <div id="mobIssSegmentoEmpresas" style="max-height:320px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Análise de Enquadramento</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;" id="mobIssEnquadramentoSub">Selecione um segmento em "ISS por Segmento" para ver a composição das empresas por tipo/enquadramento e situação cadastral.</p>
+          <div id="mobIssEnquadramentoComposicao"></div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">ISS Prestador de Fora do Município</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">Imposto indicado nas NFS-e por município do prestador (fonte independente do ISS lançado). Clique numa barra para ver os prestadores daquele município.</p>
+          <div id="mobIssMunicipioLista">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+          <div id="mobIssMunicipioDrill" style="display:none;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+              <button id="mobIssMunicipioVoltarBtn" style="border:none; background:none; cursor:pointer; font-size:16px;">←</button>
+              <b id="mobIssMunicipioNome"></b>
+            </div>
+            <div id="mobIssMunicipioEmpresas" style="max-height:320px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="iptu-evol-card" style="margin-top:14px;">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Volumes de NFS-e Emitidas e Tomadas</span>
+          </div>
+          <p class="panel-sub" style="margin:0 4px 10px;">Quantidade de notas por exercício — Emitidas: prestador de Serra Clara. Tomadas: prestador de fora do município.</p>
+          <div class="iptu-kpi-row" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="iptu-kpi-card iptu-c-lancado">
+              <p class="iptu-kpi-label">Emitidas (exercício)</p>
+              <p class="iptu-kpi-value mono" id="mobIssNfseEmitidas">—</p>
+            </div>
+            <div class="iptu-kpi-card iptu-c-arrecadado">
+              <p class="iptu-kpi-label">Tomadas (exercício)</p>
+              <p class="iptu-kpi-value mono" id="mobIssNfseTomadas">—</p>
+            </div>
+            <div class="iptu-kpi-card iptu-c-aberto">
+              <p class="iptu-kpi-label">% Tomadas</p>
+              <p class="iptu-kpi-value mono" id="mobIssNfsePctTomadas">—</p>
+            </div>
+          </div>
+          <div style="height:220px; margin-top:10px;">
+            <canvas id="mobIssNfseChart"></canvas>
+          </div>
+          <p class="iptu-evol-note" id="mobIssNfseNote">Ainda não calculado.</p>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Simulação · Previsão 2027</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">Regressão linear sobre exercícios completos, projetando o próximo ano. Cenários aplicam 50% (conservador) e 150% (agressivo) do crescimento projetado.</p>
+          <div id="mobIssSimulacao">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Limite Anual de Faturamento</h3>
+          <p class="panel-sub" style="margin:4px 0 10px;">Referência regulatória (MEI R$81.000/ano, Simples Nacional R$4.800.000/ano) — empresas locais que passariam do teto no cenário provável.</p>
+          <div id="mobIssLimiteFaturamento">
+            <p class="iptu-evol-note">Ainda não calculado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <div id="mobArrecAnterioresModalBg" style="display:none; position:fixed; inset:0; background:rgba(20,24,28,0.65); z-index:110; align-items:center; justify-content:center;">
+      <div style="background:var(--panel); border-radius:18px; width:min(900px,92vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;" id="mobArrecAnterioresModalTitle">Arrecadado de Exercícios Anteriores</h3>
+          <button id="mobArrecAnterioresModalClose" class="btn-ghost" style="padding:4px 10px;">✕</button>
+        </div>
+        <div style="padding:12px 20px 0;">
+          <input type="text" id="mobArrecAnterioresBusca" class="iptu-bairro-busca" placeholder="Buscar por razão social, nome fantasia ou documento..." style="width:100%;">
+        </div>
+        <div id="mobArrecAnterioresResults" style="padding:14px 20px; overflow-y:auto; flex:1;">
+          <p class="addr-line">Carregando...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal "Dívidas em aberto" (18/08/2026) — clique numa empresa em "Empresas Cadastradas"
+         ou nos cards de "Empresas por Segmento"/"Consultar Empresa". Mesmo padrão visual do
+         imovelDetalheModalBg (Consultar Imóvel/IPTU) — ver abrirEmpresaDividasModal em app.js. -->
+    <div id="empresaDividasModalBg" style="display:none; position:fixed; inset:0; background:rgba(20,24,28,0.65); z-index:110; align-items:center; justify-content:center;">
+      <div style="background:var(--panel); border-radius:18px; width:min(820px,92vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;" id="empresaDividasTitulo">Dívidas em aberto</h3>
+          <button id="empresaDividasModalClose" class="btn-ghost" style="padding:4px 10px;">✕</button>
+        </div>
+        <div id="empresaDividasResults" style="padding:14px 20px; overflow-y:auto; flex:1;">
+          <p class="addr-line">Carregando...</p>
+        </div>
+      </div>
+    </div>
+
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<script src="js/app.js?v=20261002a"></script>
+<script src="js/mock-data.js"></script>
+<!-- DEMO (09/09/2026): sub-abas MOBILIÁRIO/TFE/TFHS/ISS estavam só o "andaime" visual (tudo em
+     "—"/"Carregando..."/"Ainda não calculado") — pedido do Davi pra virar demonstração sem
+     precisar montar SQL/backend real ainda. Preenche só o que aparece por padrão ao abrir
+     cada sub-aba (KPIs, evolução, insights, tabela de exercícios, segmento); busca/drill-down
+     de segmento/empresa/MEI e exportação PDF/Excel continuam sem funcionar de verdade (mesmo
+     espírito dos elementos "mortos" já deixados como estão em index.html). Reaproveita o
+     elenco fictício de js/mock-data.js. -->
+<script>
+(function(){
+  "use strict";
+  var MD = window.MOCK_DATA;
+
+  function fmtMoney(v){ return (Number(v)||0).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }); }
+  function fmtInt(v){ return (Number(v)||0).toLocaleString("pt-BR"); }
+  function fmtPct(v){ return (Number(v)||0).toLocaleString("pt-BR", { minimumFractionDigits:1, maximumFractionDigits:1 }) + "%"; }
+  function fmtPctAssinado(v){ v=Number(v)||0; return (v>=0?"+":"") + fmtPct(v); }
+  function set(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var charts = {};
+  function destruir(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+  function renderBarraHorizontal(containerId, linhas, fmt){
+    var el = document.getElementById(containerId);
+    if(!el) return;
+    fmt = fmt || fmtInt;
+    var max = Math.max.apply(null, linhas.map(function(l){ return l.valor||0; })) || 1;
+    el.innerHTML = '<div style="display:flex; flex-direction:column; gap:10px;">' + linhas.map(function(l){
+      var pct = Math.max(2, (l.valor||0)/max*100);
+      return '<div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">' +
+        '<span>' + esc(l.label) + '</span><span class="mono">' + fmt(l.valor) + '</span></div>' +
+        '<div style="background:var(--line); border-radius:5px; height:9px; overflow:hidden;">' +
+        '<div style="width:' + pct + '%; height:100%; background:' + l.cor + '; border-radius:5px;"></div></div></div>';
+    }).join("") + '</div>';
+  }
+
+  var SEGMENTOS = ["Comércio Varejista","Prestação de Serviços","Indústria","Comércio Atacadista","Serviços de Saúde","Construção Civil","Alimentação","Tecnologia da Informação"];
+  var CORES = ["#4F9EFF","#00D9B5","#FFB94A","#FF5F5F","#8B5CF6","#2ECF71","#F472B6","#38BDF8"];
+
+  // ==== Sub-aba MOBILIÁRIO (cadastro) ====
+  (function(){
+    var totalEmpresas = 37200 + MD.randInt(-200, 200);
+    var ativas = Math.round(totalEmpresas * 0.71);
+    var inativas = totalEmpresas - ativas;
+    var aberturas = MD.randInt(1400, 2100);
+    var encerramentos = MD.randInt(900, 1500);
+    var issArrecadado = 41200000 + MD.randInt(-800000, 800000);
+
+    set("mobCadUpdatedAt", "09/09/2026 20:00:00");
+    var selAno = document.getElementById("mobCadAnoFiltro");
+    if(selAno){
+      selAno.innerHTML = "";
+      MD.ANOS.slice().reverse().forEach(function(ano){
+        var opt = document.createElement("option");
+        opt.value = ano; opt.textContent = "Exercício " + ano;
+        if(ano === 2026) opt.selected = true;
+        selAno.appendChild(opt);
+      });
+    }
+
+    set("mobCadTotal", fmtInt(totalEmpresas));
+    set("mobCadTotalFoot", "histórico completo do cadastro");
+    set("mobCadAtivas", fmtInt(ativas));
+    set("mobCadAtivasFoot", fmtPct(ativas/totalEmpresas*100) + " da base");
+    set("mobCadAberturas", fmtInt(aberturas));
+    set("mobCadAberturasFoot", "no exercício 2026");
+    set("mobCadEncerramentos", fmtInt(encerramentos));
+    set("mobCadEncerramentosFoot", "no exercício 2026");
+    set("mobCadIssArrecadado", fmtMoney(issArrecadado));
+    set("mobCadIssArrecadadoFoot", "exercício 2026");
+
+    var evolIss = MD.gerarEvolucaoAnos(issArrecadado * 0.82, { crescimentoAnual: 0.07 });
+    var canvasIssAno = document.getElementById("mobCadIssPorAnoChart");
+    if(canvasIssAno){
+      new Chart(canvasIssAno.getContext("2d"), {
+        type: "bar",
+        data: { labels: evolIss.map(function(r){ return String(r.ano); }), datasets: [{ label:"ISS Arrecadado", data: evolIss.map(function(r){ return r.arrecadado; }), backgroundColor:"#00D9B5" }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ ticks:{ callback:function(v){ return (v/1e6).toFixed(1)+"mi"; } } }, x:{ grid:{ display:false } } } }
+      });
+    }
+    set("mobCadIssPorAnoNote", "Série histórica 2021–2026. Dados de demonstração (protótipo).");
+
+    var insightsEl = document.getElementById("mobCadInsightsList");
+    if(insightsEl){
+      insightsEl.innerHTML = [
+        fmtInt(totalEmpresas) + " empresas no cadastro mobiliário, " + fmtPct(ativas/totalEmpresas*100) + " ativas.",
+        "Saldo empresarial de " + fmtInt(aberturas - encerramentos) + " no exercício 2026 (" + fmtInt(aberturas) + " aberturas − " + fmtInt(encerramentos) + " encerramentos).",
+        "Prestação de Serviços segue como o maior segmento em número de empresas cadastradas."
+      ].map(function(t){ return "<li>" + t + "</li>"; }).join("");
+    }
+
+    var gaugeCanvas = document.getElementById("mobCadSaudeGauge");
+    if(gaugeCanvas){
+      var pctAtivas = ativas/totalEmpresas*100;
+      new Chart(gaugeCanvas.getContext("2d"), {
+        type: "doughnut",
+        data: { datasets: [{ data: [pctAtivas, 100-pctAtivas], backgroundColor: ["#2ECF71","rgba(255,255,255,0.08)"], borderWidth:0 }] },
+        options: { responsive:true, maintainAspectRatio:false, rotation:-90, circumference:180, cutout:"75%", plugins:{ legend:{ display:false }, tooltip:{ enabled:false } } }
+      });
+    }
+    set("mobCadSaudePct", fmtPct(ativas/totalEmpresas*100));
+    set("mobCadSaudeAtivas", fmtInt(ativas));
+    set("mobCadSaudeInativas", fmtInt(inativas));
+
+    var saldoPorAno = MD.ANOS.map(function(ano){
+      var ab = MD.randInt(1100, 2200); var en = MD.randInt(700, 1600);
+      return { ano: ano, saldo: ab - en };
+    });
+    var canvasSaldo = document.getElementById("mobCadSaldoChart");
+    if(canvasSaldo){
+      new Chart(canvasSaldo.getContext("2d"), {
+        type: "bar",
+        data: { labels: saldoPorAno.map(function(r){ return String(r.ano); }), datasets: [{ label:"Saldo", data: saldoPorAno.map(function(r){ return r.saldo; }), backgroundColor: saldoPorAno.map(function(r){ return r.saldo>=0 ? "#2ECF71" : "#FF5F5F"; }) }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ display:false } } } }
+      });
+    }
+    set("mobCadSaldoNote", "Aberturas menos encerramentos, por exercício. Dados de demonstração (protótipo).");
+
+    var segLista = document.getElementById("mobCadSegmentoLista");
+    if(segLista){
+      var qtdsSeg = SEGMENTOS.map(function(){ return MD.randInt(1200, 9800); });
+      renderBarraHorizontal("mobCadSegmentoLista", SEGMENTOS.map(function(s, i){ return { label: s, valor: qtdsSeg[i], cor: CORES[i % CORES.length] }; }));
+    }
+
+    var encerradasPeriodo = MD.randInt(4200, 7800);
+    var encerradasExercicio = encerramentos;
+    var encerradasAnoAnterior = Math.round(encerradasExercicio * (0.85 + MD.rand()*0.3));
+    set("mobCadEncerradasPeriodo", fmtInt(encerradasPeriodo));
+    set("mobCadEncerradasExercicio", fmtInt(encerradasExercicio));
+    set("mobCadEncerradasVariacao", fmtPctAssinado((encerradasExercicio - encerradasAnoAnterior)/encerradasAnoAnterior*100));
+    var canvasEnc = document.getElementById("mobCadEncerradasChart");
+    if(canvasEnc){
+      var encPorAno = MD.ANOS.map(function(ano){ return MD.randInt(700, 1600); });
+      new Chart(canvasEnc.getContext("2d"), {
+        type: "bar",
+        data: { labels: MD.ANOS.map(String), datasets: [{ label:"Encerradas", data: encPorAno, backgroundColor:"#FF5F5F" }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ display:false } } } }
+      });
+    }
+    set("mobCadEncerradasNote", "Empresas com data de encerramento registrada no cadastro, por ano. Dados de demonstração (protótipo).");
+
+    var meiTotal = MD.randInt(6200, 9800);
+    set("mobCadMeiTotal", fmtInt(meiTotal));
+    var meiPorAnoEl = document.getElementById("mobCadMeiPorAno");
+    if(meiPorAnoEl){
+      var linhasMei = MD.ANOS.map(function(ano){ return { ano: ano, enquadrados: MD.randInt(5000, meiTotal), comTfe: MD.randInt(3000, meiTotal) }; });
+      meiPorAnoEl.innerHTML = '<div class="table-panel"><table><thead><tr><th>Exercício</th><th>MEIs Enquadrados</th><th>MEIs com TFE Lançado</th></tr></thead><tbody>' +
+        linhasMei.map(function(l){ return "<tr><td>" + l.ano + "</td><td class=\"mono\">" + fmtInt(l.enquadrados) + "</td><td class=\"mono\">" + fmtInt(l.comTfe) + "</td></tr>"; }).join("") +
+        '</tbody></table></div>';
+    }
+  })();
+
+  // Preenche uma taxa mobiliária (TFE/TFHS/ISS) — mesma estrutura de cartões nas 3.
+  function renderTaxa(cfg){
+    var p = cfg.prefix;
+    var evol = MD.gerarEvolucaoAnos(cfg.baseLancado, { crescimentoAnual: cfg.crescimento || 0.07 });
+    var atual = evol[evol.length - 1];
+    var anterior = evol[evol.length - 2];
+
+    set(p + "UpdatedAt", "09/09/2026 20:00:00");
+    var selAno = document.getElementById(p + "AnoFiltro");
+    if(selAno){
+      selAno.innerHTML = "";
+      MD.ANOS.slice().reverse().forEach(function(ano){
+        var opt = document.createElement("option");
+        opt.value = ano; opt.textContent = "Exercício " + ano;
+        if(ano === atual.ano) opt.selected = true;
+        selAno.appendChild(opt);
+      });
+    }
+
+    set(p + "Lancado", fmtMoney(atual.lancado));
+    set(p + "LancadoFoot", "exercício " + atual.ano);
+    set(p + "Arrecadado", fmtMoney(atual.arrecadado));
+    set(p + "ArrecadadoFoot", fmtPct(atual.arrecadado/atual.lancado*100) + " do lançado");
+    set(p + "Aberto", fmtMoney(atual.aberto));
+    set(p + "AbertoFoot", "a vencer + vencido no exercício " + atual.ano);
+    set(p + "Inadimplencia", fmtMoney(atual.inadimplencia));
+    set(p + "InadimplenciaFoot", fmtPct(atual.inadimplencia/atual.lancado*100) + " do lançado");
+
+    var arrecPeriodo = evol.reduce(function(s,r){ return s + r.arrecadado; }, 0);
+    set(p + "ArrecPeriodo", fmtMoney(arrecPeriodo));
+    set(p + "ArrecPeriodoFoot", "acumulado " + evol[0].ano + "–" + atual.ano);
+    var arrecAnteriores = Math.round(atual.arrecadado * 0.06);
+    set(p + "ArrecAnteriores", fmtMoney(arrecAnteriores));
+    set(p + "ArrecAnterioresFoot", "recebido em " + atual.ano + " referente a exercícios anteriores");
+
+    var canvasEvol = document.getElementById(p + "EvolucaoChart");
+    if(canvasEvol){
+      destruir(p+"Evol");
+      charts[p+"Evol"] = new Chart(canvasEvol.getContext("2d"), {
+        type: "bar",
+        data: { labels: evol.map(function(r){ return String(r.ano); }), datasets: [
+          { label:"Lançado", data: evol.map(function(r){ return r.lancado; }), backgroundColor:"#4F9EFF" },
+          { label:"Arrecadado", data: evol.map(function(r){ return r.arrecadado; }), backgroundColor:"#00D9B5" }
+        ]},
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"top" } }, scales:{ y:{ ticks:{ callback:function(v){ return (v/1e6).toFixed(1)+"mi"; } } }, x:{ grid:{ display:false } } } }
+      });
+    }
+    set(p + "EvolucaoNote", "Série histórica " + evol[0].ano + "–" + atual.ano + ". Dados de demonstração (protótipo).");
+
+    var insightsEl = document.getElementById(p + "InsightsList");
+    if(insightsEl){
+      var variacao = (atual.arrecadado - anterior.arrecadado) / anterior.arrecadado * 100;
+      insightsEl.innerHTML = [
+        "Em " + atual.ano + ", lançou " + fmtMoney(atual.lancado) + " e arrecadou " + fmtMoney(atual.arrecadado) + " (" + fmtPct(atual.arrecadado/atual.lancado*100) + " do lançado).",
+        "Arrecadação " + (variacao >= 0 ? "cresceu" : "caiu") + " " + fmtPctAssinado(variacao) + " em relação a " + anterior.ano + ".",
+        "Acumulado de " + fmtMoney(arrecPeriodo) + " arrecadado desde " + evol[0].ano + "."
+      ].map(function(t){ return "<li>" + t + "</li>"; }).join("");
+    }
+
+    var eficPct = atual.arrecadado/atual.lancado*100;
+    var gaugeCanvas = document.getElementById(p + "EficienciaGauge");
+    if(gaugeCanvas){
+      destruir(p+"Gauge");
+      var pctClamp = Math.max(0, Math.min(100, eficPct));
+      charts[p+"Gauge"] = new Chart(gaugeCanvas.getContext("2d"), {
+        type: "doughnut",
+        data: { datasets: [{ data: [pctClamp, 100-pctClamp], backgroundColor: ["#FFB94A","rgba(255,255,255,0.08)"], borderWidth:0 }] },
+        options: { responsive:true, maintainAspectRatio:false, rotation:-90, circumference:180, cutout:"75%", plugins:{ legend:{ display:false }, tooltip:{ enabled:false } } }
+      });
+    }
+    set(p + "EficienciaPct", fmtPct(eficPct));
+    set(p + "EficienciaArrecadado", fmtMoney(atual.arrecadado));
+    set(p + "EficienciaInadimplencia", fmtMoney(atual.inadimplencia));
+
+    var canvasInad = document.getElementById(p + "InadimplenciaChart");
+    if(canvasInad){
+      destruir(p+"Inad");
+      charts[p+"Inad"] = new Chart(canvasInad.getContext("2d"), {
+        type: "line",
+        data: { labels: evol.map(function(r){ return String(r.ano); }), datasets: [{ data: evol.map(function(r){ return r.inadimplencia; }), borderColor:"#FF5F5F", backgroundColor:"rgba(255,95,95,0.15)", fill:true, tension:0.3, pointRadius:3 }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ ticks:{ callback:function(v){ return (v/1e6).toFixed(1)+"mi"; } } }, x:{ grid:{ display:false } } } }
+      });
+    }
+
+    var suspenso = Math.max(0, atual.lancado - atual.arrecadado - atual.inadimplencia);
+    var canvasComp = document.getElementById(p + "ComposicaoDonut");
+    if(canvasComp){
+      destruir(p+"Comp");
+      charts[p+"Comp"] = new Chart(canvasComp.getContext("2d"), {
+        type: "doughnut",
+        data: { labels:["Arrecadado","Inadimplência","Suspenso/Outros"], datasets:[{ data:[atual.arrecadado, atual.inadimplencia, suspenso], backgroundColor:["#00D9B5","#FF5F5F","#8892A4"], borderWidth:0 }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } } }
+      });
+    }
+    var legEl = document.getElementById(p + "ComposicaoLegenda");
+    if(legEl){
+      function linha(cor, label, valor){
+        return '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+          '<span><span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:' + cor + '; margin-right:6px;"></span>' + label + '</span>' +
+          '<span class="mono">' + fmtMoney(valor) + '</span></div>';
+      }
+      legEl.innerHTML = linha("#00D9B5","Arrecadado",atual.arrecadado) + linha("#FF5F5F","Inadimplência",atual.inadimplencia) + linha("#8892A4","Suspenso/Outros",suspenso);
+    }
+
+    var tabelaEl = document.getElementById(p + "ExerciciosTabela");
+    if(tabelaEl){
+      tabelaEl.innerHTML = '<table><thead><tr><th>Exercício</th><th>Lançado</th><th>Arrecadado</th><th>Inadimplência</th><th>% Arrecadado</th></tr></thead><tbody>' +
+        evol.slice().reverse().map(function(r){
+          return "<tr><td>" + r.ano + "</td><td class=\"mono\">" + fmtMoney(r.lancado) + "</td><td class=\"mono\">" + fmtMoney(r.arrecadado) + "</td><td class=\"mono\">" + fmtMoney(r.inadimplencia) + "</td><td>" + fmtPct(r.arrecadado/r.lancado*100) + "</td></tr>";
+        }).join("") + '</tbody></table>';
+    }
+
+    var segLista = document.getElementById(p + "SegmentoLista");
+    if(segLista){
+      var pesos = [0.24,0.19,0.16,0.13,0.11,0.09,0.05,0.03];
+      renderBarraHorizontal(p + "SegmentoLista", SEGMENTOS.map(function(s, i){ return { label: s, valor: Math.round(atual.lancado * (pesos[i]||0.02)), cor: CORES[i % CORES.length] }; }), fmtMoney);
+    }
+
+    if(cfg.hasMei){
+      var meiTotal = MD.randInt(1800, 3400);
+      set(p + "MeiTotal", fmtInt(meiTotal));
+      var meiPorAnoEl = document.getElementById(p + "MeiPorAno");
+      if(meiPorAnoEl){
+        var linhasMei = MD.ANOS.map(function(ano){ return { ano: ano, enquadrados: MD.randInt(1200, meiTotal), comTfe: MD.randInt(800, meiTotal) }; });
+        meiPorAnoEl.innerHTML = '<div class="table-panel"><table><thead><tr><th>Exercício</th><th>MEIs Enquadrados</th><th>MEIs com Guia Lançada</th></tr></thead><tbody>' +
+          linhasMei.map(function(l){ return "<tr><td>" + l.ano + "</td><td class=\"mono\">" + fmtInt(l.enquadrados) + "</td><td class=\"mono\">" + fmtInt(l.comTfe) + "</td></tr>"; }).join("") +
+          '</tbody></table></div>';
+      }
+    }
+
+    return { evol: evol, atual: atual };
+  }
+
+  renderTaxa({ prefix: "mobTfe", baseLancado: 5200000, crescimento: 0.07, hasMei: true });
+  renderTaxa({ prefix: "mobTfhs", baseLancado: 2600000, crescimento: 0.06, hasMei: true });
+  var iss = renderTaxa({ prefix: "mobIss", baseLancado: 41200000, crescimento: 0.075, hasMei: false });
+
+  // ---- extras exclusivos da ISS ----
+  var municipios = ["São Paulo","Campinas","Ribeirão Preto","Sorocaba","Piracicaba"];
+  renderBarraHorizontal("mobIssMunicipioLista", municipios.map(function(m, i){ return { label: m, valor: MD.randInt(40000, 480000), cor: CORES[i % CORES.length] }; }), fmtMoney);
+
+  var emitidas = MD.randInt(28000, 42000);
+  var tomadas = MD.randInt(3000, 7000);
+  set("mobIssNfseEmitidas", fmtInt(emitidas));
+  set("mobIssNfseTomadas", fmtInt(tomadas));
+  set("mobIssNfsePctTomadas", fmtPct(tomadas/(emitidas+tomadas)*100));
+  var canvasNfse = document.getElementById("mobIssNfseChart");
+  if(canvasNfse){
+    new Chart(canvasNfse.getContext("2d"), {
+      type: "bar",
+      data: { labels: MD.ANOS.map(String), datasets: [
+        { label:"Emitidas", data: MD.ANOS.map(function(){ return MD.randInt(24000, 42000); }), backgroundColor:"#2E4FA3" },
+        { label:"Tomadas", data: MD.ANOS.map(function(){ return MD.randInt(2500, 7000); }), backgroundColor:"#FFB94A" }
+      ]},
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"bottom" } }, scales:{ x:{ grid:{ display:false } } } }
+    });
+  }
+  set("mobIssNfseNote", "Quantidade de notas fiscais de serviço eletrônicas, por exercício. Dados de demonstração (protótipo).");
+
+  var simEl = document.getElementById("mobIssSimulacao");
+  if(simEl){
+    var base2026 = iss.atual.lancado;
+    var proj2027 = Math.round(base2026 * 1.06);
+    simEl.innerHTML = '<div class="iptu-kpi-row" style="grid-template-columns:repeat(3,1fr);">' +
+      '<div class="iptu-kpi-card"><p class="iptu-kpi-label">Lançado 2026 (base)</p><p class="iptu-kpi-value mono">' + fmtMoney(base2026) + '</p></div>' +
+      '<div class="iptu-kpi-card iptu-c-lancado"><p class="iptu-kpi-label">Projeção 2027 (moderado)</p><p class="iptu-kpi-value mono">' + fmtMoney(proj2027) + '</p></div>' +
+      '<div class="iptu-kpi-card"><p class="iptu-kpi-label">Crescimento projetado</p><p class="iptu-kpi-value mono">' + fmtPctAssinado((proj2027-base2026)/base2026*100) + '</p></div>' +
+      '</div><p class="panel-sub" style="margin-top:10px;">Regressão linear sobre o histórico 2021–2026. Cenário conservador: ' + fmtMoney(Math.round(base2026 + (proj2027-base2026)*0.5)) + ' · agressivo: ' + fmtMoney(Math.round(base2026 + (proj2027-base2026)*1.5)) + '.</p>';
+  }
+
+  var limiteEl = document.getElementById("mobIssLimiteFaturamento");
+  if(limiteEl){
+    limiteEl.innerHTML = '<div class="iptu-kpi-row" style="grid-template-columns:repeat(2,1fr);">' +
+      '<div class="iptu-kpi-card iptu-c-suspenso"><p class="iptu-kpi-label">Empresas MEI próximas do teto (R$81.000/ano)</p><p class="iptu-kpi-value mono">' + fmtInt(MD.randInt(80,240)) + '</p></div>' +
+      '<div class="iptu-kpi-card iptu-c-suspenso"><p class="iptu-kpi-label">Empresas Simples Nacional próximas do teto (R$4,8mi/ano)</p><p class="iptu-kpi-value mono">' + fmtInt(MD.randInt(15,60)) + '</p></div>' +
+      '</div><p class="panel-sub" style="margin-top:10px;">Estimativa a partir do faturamento projetado no cenário provável de crescimento. Dados de demonstração (protótipo).</p>';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REFIS · Prefeitura de Serra Clara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../shared/painel.css">
+<style>
+.mono{font-family:"Roboto Mono",ui-monospace,monospace}
+.edicao{background:var(--painel);color:#fff;border-radius:var(--raio);padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:24px;align-items:center}
+.edicao .sup{font-size:10.5px;font-weight:700;letter-spacing:.08em;opacity:.8}
+.edicao h2{font-size:20px;color:#fff;margin:4px 0}
+.edicao p{margin:0;font-size:12px;opacity:.85}
+.edicao .num{text-align:right}.edicao .num span{font-size:11px;opacity:.8;display:block}.edicao .num b{font-size:30px;font-family:"Roboto Mono",monospace}
+.edicao .prog{grid-column:1/-1;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}.edicao .prog i{display:block;height:100%;background:linear-gradient(90deg,#17c1e8,#9fe8ff)}
+.kpi.bordas{border-left:4px solid var(--c)}
+.kpi.verde{background:linear-gradient(135deg,#1d8f4e,#14703c);color:#fff;border:0}.kpi.verde .rot,.kpi.verde .det{color:rgba(255,255,255,.88)}.kpi.verde .val{color:#fff}
+.sit{cursor:pointer;border-top:4px solid var(--c);text-align:left;font:inherit;color:inherit;width:100%}
+.sit:hover{box-shadow:0 0 0 2px var(--c),var(--sombra)}
+.sit .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.sit .qtd{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.sit .val{font-family:"Roboto Mono",monospace;font-size:21px;margin:10px 0 4px}
+.sit.receb{background:linear-gradient(180deg,var(--azul-suave),var(--card))}
+.sit dl{display:grid;grid-template-columns:auto auto;gap:3px 10px;margin:8px 0 0;font-size:11.5px}.sit dd{margin:0;text-align:right;font-family:"Roboto Mono",monospace}.sit dt{color:var(--texto-2)}
+.faixa-sit{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:14px}
+.insights{background:var(--painel);color:#fff;border-radius:var(--raio);padding:16px 20px}
+.insights h3{color:#fff;margin-bottom:8px}.insights ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px}
+.barras-h .item{margin-bottom:10px}.barras-h .lin{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.barras-h .lin span:last-child{font-family:"Roboto Mono",monospace;white-space:nowrap}
+.barras-h .tr{height:7px;background:var(--card-2);border-radius:4px;margin-top:4px;overflow:hidden}.barras-h .tr i{display:block;height:100%;border-radius:4px}
+.big{font-family:"Roboto Mono",monospace;font-size:22px;font-weight:600}
+.cal-nav{display:flex;gap:8px;align-items:center}
+.cal .dia.forte{color:#fff}.cal .dia.forte .v{color:#fff}
+.alerta-box{border-left:4px solid var(--alerta);background:rgba(201,138,18,.08);border-radius:8px;padding:12px 16px;font-size:12.5px}
+.alerta-box ul{margin:6px 0 0;padding-left:18px}
+.vivo{display:inline-flex;align-items:center;gap:6px;background:var(--pos-bg);color:var(--pos);font-weight:700;font-size:11px;padding:3px 10px;border-radius:999px}
+.vivo i{width:7px;height:7px;border-radius:50%;background:var(--pos);animation:pulso 1.6s infinite}
+.vivo.pausado{background:var(--card-2);color:var(--texto-2)}.vivo.pausado i{background:var(--texto-3);animation:none}
+@keyframes pulso{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.vivo i{animation:none}}
+.filtros-lista{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+.filtros-lista label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--texto-2)}
+.filtros-lista input,.filtros-lista select{border:1px solid var(--linha-forte);border-radius:7px;padding:7px 9px;background:var(--card);font-size:13px}
+.pag{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;font-size:12px}
+.destaque-linha td{background:var(--azul-suave)}
+@media(max-width:900px){.edicao{grid-template-columns:1fr 1fr}.edicao>div:first-child{grid-column:1/-1}.filtros-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<div class="faixa-topo"><div class="in">
+  <span class="status"><i></i>API online</span>
+  <span class="esconde-cel">Secretaria de Finanças · Serra Clara</span>
+  <span class="esconde-cel" id="relogio"></span>
+  <span class="dir"><span>demo</span><button class="bt" id="btTema" type="button">◐ Tema</button><a class="bt" href="login.html">↩ Sair</a></span>
+</div></div>
+
+<header class="topo"><div class="in">
+  <div class="logo-bloco" data-logo-sc></div>
+  <div class="titulo-bloco">
+    <span class="sup">SECRETARIA DE FINANÇAS</span>
+    <h1>REFIS · Regularização Fiscal</h1>
+    <p>Programa Especial de Regularização Fiscal · edição em andamento e histórico desde 2021</p>
+  </div>
+</div></header>
+
+<nav class="faixa-menu" aria-label="Seções"><div class="in"><div class="abas">
+  <a class="aba" href="#painel" aria-selected="true">▦ Painel</a>
+  <a class="aba" href="#situacao" aria-selected="false">◎ Situação dos acordos</a>
+  <a class="aba" href="#lei" aria-selected="false">§ Lei e renúncia</a>
+  <a class="aba" href="#adesao" aria-selected="false">▥ Adesão mês a mês</a>
+  <a class="aba" href="#historico" aria-selected="false">↺ Histórico</a>
+  <a class="aba" href="#aderiu" aria-selected="false">☰ Quem aderiu</a>
+</div></div></nav>
+
+<main>
+  <section id="painel">
+    <div class="secao-tit"><h2>Painel do programa</h2><span class="sub" id="calculado"></span><span class="acoes"><button class="bt pri" id="btAtualizar">↻ Atualizar</button></span></div>
+    <div class="edicao" id="edicao"></div>
+    <div class="grade g4 kpis" id="kpis" style="margin-top:14px"></div>
+  </section>
+
+  <section id="situacao" class="secao">
+    <div class="secao-tit"><h2>Situação dos acordos · edição atual</h2><span class="sub" style="margin-left:auto">Clique num card para ver os acordos na lista</span></div>
+    <div class="grade g5" id="cardsSit"></div>
+    <div class="faixa-sit" id="faixaSit"></div>
+    <p class="nota" id="notaSit"></p>
+    <div class="insights secao"><h3>Insights do REFIS</h3><ul id="insights"></ul></div>
+  </section>
+
+  <section id="lei" class="secao">
+    <div class="grade g2">
+      <div class="card">
+        <h3>Renúncia de receita · previsto na lei × realizado</h3>
+        <p class="desc">Anexo I do projeto de lei, exigido pelo art. 14 da Lei de Responsabilidade Fiscal.</p>
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+          <div><div class="rot" style="font-size:11.5px;color:var(--texto-2)">Dispensado até agora</div><div class="big" id="dispAgora"></div></div>
+          <div style="text-align:right"><div class="rot" style="font-size:11.5px;color:var(--texto-2)">Previsto para o ano</div><div class="big" style="font-size:17px" id="previsto"></div></div>
+        </div>
+        <div class="barras-h" style="margin-top:8px"><div class="tr" style="height:12px"><i id="barRen" style="background:var(--azul)"></i></div><p class="nota" id="pctRen"></p></div>
+        <h3 style="margin-top:14px;font-size:13px">Previsão por tributo (dívida ativa, Anexo I)</h3>
+        <table class="tab" id="tabPrev" style="margin-top:6px"></table>
+        <p class="nota">O Anexo I estima a renúncia sobre a dívida ativa; o que medimos é o desconto de todo acordo de REFIS, inscrito ou não. A comparação é indicativa.</p>
+      </div>
+      <div class="card"><h3>Dispensado por tributo</h3><p class="desc">Em que tributo o desconto da edição atual está concentrado</p><div class="barras-h" id="dispTrib"></div></div>
+    </div>
+    <div class="grade g2 secao">
+      <div class="card"><h3>Ritmo no mesmo ponto do programa</h3><p class="desc" id="descRitmo"></p><div class="barras-h" id="ritmo"></div></div>
+      <div class="card"><h3>Modalidade escolhida</h3><p class="desc">Em quantas parcelas os aderentes da edição atual optaram por pagar</p><div class="barras-h" id="modal"></div></div>
+    </div>
+    <div class="card secao">
+      <h3>Regra de desconto da lei</h3><p class="desc">Redução de juros de mora e multas por faixa de parcelamento (ISSQN e demais débitos).</p>
+      <div class="tab-wrap livre"><table class="tab" id="tabRegra"></table></div>
+      <p class="nota">ITBI: transmissões até 31/12 do ano anterior, 100% de juros e multas, só à vista · Parcela mínima: 35 UFMs para pessoa física, 70 UFMs para pessoa jurídica · Juros: 1% ao mês sobre o saldo acima de 12 parcelas · Exclusão: atraso de 3 parcelas, consecutivas ou alternadas, com perda das reduções · Prorrogação: uma única vez, por igual período, mediante decreto.</p>
+    </div>
+    <div class="card secao">
+      <div class="secao-tit" style="margin:0"><h3>Dia a dia · edição atual</h3><span class="acoes cal-nav"><button class="bt" id="calAnt" aria-label="Mês anterior">‹</button><b id="calMes"></b><button class="bt" id="calProx" aria-label="Próximo mês">›</button></span></div>
+      <p class="desc">Acordos feitos e valor arrecadado em cada dia. Quanto mais forte a cor, maior o dia.</p>
+      <div class="grade g2">
+        <div><h3 style="font-size:12.5px;color:var(--azul)">Acordos feitos por dia</h3><div class="cal" id="calAc" style="margin-top:8px"></div><p class="nota" id="totAc"></p></div>
+        <div><h3 style="font-size:12.5px;color:var(--pos)">Arrecadado por dia</h3><div class="cal" id="calArr" style="margin-top:8px"></div><p class="nota" id="totArr"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="adesao" class="secao">
+    <div class="card"><h3>Adesão mês a mês · todas as edições</h3><p class="desc">Cada grupo de barras é uma edição do REFIS. Mostra o tamanho de cada programa e quanto tempo ele levou para engrenar.</p>
+      <div class="grafico alto"><canvas id="gAdesao"></canvas></div></div>
+  </section>
+
+  <section id="historico" class="secao">
+    <div class="card"><h3>Histórico das edições</h3><p class="desc">Resultado de cada REFIS. A edição em andamento aparece destacada e seus números ainda vão crescer.</p>
+      <div class="secao-tit" style="margin:0"><span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabHist" data-titulo="Historico das edicoes">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabHist" data-titulo="Histórico das edições">⬇ PDF</button></span></div>
+      <div class="tab-wrap livre"><table class="tab" id="tabHist"></table></div>
+      <div class="alerta-box" style="margin-top:12px" id="fora"></div>
+    </div>
+    <div class="card secao"><h3>Inadimplência do acordo</h3><p class="desc">Acordos com parcela vencida hoje. <b>Não compare edições por esta coluna:</b> edição antiga teve tempo de quitar ou de ser cancelada, edição nova não.</p>
+      <div class="tab-wrap livre"><table class="tab" id="tabInad"></table></div></div>
+  </section>
+
+  <section id="aderiu" class="secao">
+    <div class="card">
+      <div class="secao-tit" style="margin:0"><h3>Quem aderiu</h3><span class="vivo" id="vivo"><i></i>AO VIVO</span><span class="sub" id="vivoHora"></span><span class="acoes"><button class="bt" id="btPausar">⏸ Pausar</button></span></div>
+      <p class="desc">Lista de adesões, a mais recente primeiro. Copie o CRC daqui para cruzar com Contribuintes, Imobiliário ou Dívida Ativa.</p>
+      <form class="filtros-lista" id="fLista">
+        <label>Nº parcelamento<input name="num" inputmode="numeric" placeholder="ex.: 41235"></label>
+        <label>CRC<input name="crc" inputmode="numeric" placeholder="ex.: 52703"></label>
+        <label>Contribuinte<input name="nome" placeholder="parte do nome"></label>
+        <label>Situação<select name="sit"><option value="">Todas</option><option value="emdia">Em dia</option><option value="atraso">Em atraso</option><option value="revogado">Revogado</option><option value="pago">Pago à vista</option><option value="quitado">Quitado</option></select></label>
+        <label>Modalidade<select name="faixa"><option value="">Todas</option></select></label>
+        <label>Edição<select name="ed"></select></label>
+      </form>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="bt pri" form="fLista" type="submit">🔍 Buscar</button><button class="bt" id="btLimpar" type="button">Limpar</button><button class="bt" data-exp="excel" data-tabela="tabLista" data-titulo="Quem aderiu">▦ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabLista" data-titulo="Quem aderiu ao REFIS">⎙ PDF</button></div>
+      <div class="tab-wrap livre" style="margin-top:12px"><table class="tab" id="tabLista"></table></div>
+      <div class="pag" id="pag"></div>
+      <p class="nota" id="totLista"></p>
+    </div>
+  </section>
+
+  <p class="fonte-dados">Edições conforme a tabela "Relação REFIS por período": um acordo conta na edição quando o plano está na faixa oficial e a adesão está no período oficial. O valor dispensado é a soma dos descontos de juros e multa de cada acordo. Dados meramente ilustrativos, gerados para demonstração.</p>
+</main>
+
+<footer class="rodape"><div class="in">
+  <div><b>Prefeitura Municipal de Serra Clara</b><br>Secretaria de Finanças · Programa Especial de Regularização Fiscal</div>
+  <div style="text-align:right">Dados meramente ilustrativos · demonstração<br>Desenvolvido por <b>Davi Linares</b></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../shared/marca.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>

@@ -49,7 +49,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .map{width:100%;height:auto;display:block}
 .map text{font:700 15px Figtree,sans-serif;fill:var(--ink)}
 .map .sub{font-weight:500;font-size:12.5px;fill:var(--mut)}
-@media (prefers-reduced-motion:no-preference){.map .trk{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards}.map .trk:nth-of-type(2){animation-delay:.2s}.map .trk:nth-of-type(3){animation-delay:.4s}}
+@media (prefers-reduced-motion:no-preference){.map .trk{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards}.map .trk:nth-of-type(2){animation-delay:.2s}.map .trk:nth-of-type(3){animation-delay:.4s}.map .trk:nth-of-type(4){animation-delay:.6s}}
 @keyframes draw{to{stroke-dashoffset:0}}
 
 /* números */
@@ -61,7 +61,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 
 /* linha de estações */
 .route{position:relative;padding-left:clamp(44px,6vw,72px)}
-.route::before{content:"";position:absolute;left:clamp(14px,2vw,24px);top:10px;bottom:10px;width:10px;border-radius:5px;background:linear-gradient(var(--red) 0 33%,var(--blue) 33% 66%,var(--green) 66%)}
+.route::before{content:"";position:absolute;left:clamp(14px,2vw,24px);top:10px;bottom:10px;width:10px;border-radius:5px;background:linear-gradient(var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75%)}
 .stop{position:relative;padding-block:clamp(28px,4vw,56px);border-bottom:1px solid var(--line)}
 .stop:last-child{border-bottom:0}
 .stop::before{content:"";position:absolute;left:calc(-1*clamp(44px,6vw,72px) + clamp(14px,2vw,24px) - 9px);top:clamp(30px,4vw,58px);width:28px;height:28px;border-radius:50%;background:var(--bg);border:7px solid var(--c)}
@@ -111,60 +111,60 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
 <header class="band hero" id="inicio"><div class="in">
   <div>
     <h1>Painéis de dados que a gestão entende de primeira.</h1>
-    <p class="lead mut">Sou Davi Linares. Desenvolvo dashboards e aplicações web que transformam números de finanças públicas, saúde e bem-estar em indicadores claros, gráficos e relatórios prontos para decisão.</p>
+    <p class="lead mut">Sou Davi Linares. Desenvolvo dashboards para a gestão pública: finanças, cobrança, regularização fiscal e saúde. Números do sistema viram indicadores claros, metas acompanhadas dia a dia e relatórios prontos para decisão.</p>
     <div class="tags">
-      <span class="tag" style="--c:var(--red)">Gestão pública</span>
-      <span class="tag" style="--c:var(--blue)">Saúde</span>
-      <span class="tag" style="--c:var(--green)">Nutrição e bem-estar</span>
+      <span class="tag" style="--c:var(--red)">Finanças municipais</span>
+      <span class="tag" style="--c:var(--blue)">Cobrança e arrecadação</span>
+      <span class="tag" style="--c:var(--amber)">Regularização fiscal</span>
+      <span class="tag" style="--c:var(--green)">Saúde</span>
     </div>
     <div class="cta">
       <a class="btn pri" href="#projetos">Ver projetos</a>
       <a class="btn" href="#contato">Falar comigo</a>
     </div>
   </div>
-  <svg class="map" viewBox="0 0 640 440" role="img" aria-label="Mapa de metrô com três linhas, uma por projeto, partindo da estação Davi">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="16">
-      <path class="trk" stroke="var(--red)" d="M150 250 H250 L330 170 H560"/>
-      <path class="trk" stroke="var(--blue)" d="M150 250 H580"/>
-      <path class="trk" stroke="var(--green)" d="M150 250 H250 L330 330 H560"/>
+  <svg class="map" viewBox="0 0 640 460" role="img" aria-label="Mapa de metrô com quatro linhas, uma por projeto, partindo da estação Davi">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="15">
+      <path class="trk" stroke="var(--red)" d="M150 240 H230 L320 150 H560"/>
+      <path class="trk" stroke="var(--blue)" d="M150 240 H260 L290 210 H590"/>
+      <path class="trk" stroke="var(--amber)" d="M150 240 H260 L290 270 H590"/>
+      <path class="trk" stroke="var(--green)" d="M150 240 H230 L320 330 H560"/>
     </g>
-    <path d="M60 250 H150" stroke="var(--black)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M60 240 H150" stroke="var(--black)" stroke-width="15" stroke-linecap="round"/>
     <g fill="var(--bg)" stroke="var(--black)" stroke-width="7">
-      <rect x="128" y="222" width="56" height="56" rx="28"/>
-      <circle cx="560" cy="170" r="16"/><circle cx="580" cy="250" r="16"/><circle cx="560" cy="330" r="16"/>
-      <circle cx="420" cy="170" r="10"/><circle cx="440" cy="250" r="10"/><circle cx="420" cy="330" r="10"/>
+      <rect x="128" y="212" width="56" height="56" rx="28"/>
+      <circle cx="560" cy="150" r="15"/><circle cx="590" cy="210" r="15"/><circle cx="590" cy="270" r="15"/><circle cx="560" cy="330" r="15"/>
     </g>
-    <text x="156" y="310" text-anchor="middle">Davi</text>
-    <text x="560" y="135" text-anchor="end">SerraClara</text>
-    <text class="sub" x="560" y="117" text-anchor="end">Finanças municipais</text>
-    <text x="580" y="215" text-anchor="end">Indicadores Hospitalares</text>
-    <text class="sub" x="580" y="197" text-anchor="end">Gestão em saúde</text>
-    <text x="560" y="375" text-anchor="end">Programa Fit</text>
-    <text class="sub" x="560" y="393" text-anchor="end">Nutrição e composição corporal</text>
+    <text x="156" y="300" text-anchor="middle">Davi</text>
+    <text x="545" y="112" text-anchor="end">Finanças</text>
+    <text class="sub" x="545" y="130" text-anchor="end">Contribuintes e dívida ativa</text>
+    <text x="570" y="196" text-anchor="end">Cobrança</text>
+    <text x="570" y="298" text-anchor="end">REFIS</text>
+    <text x="545" y="372" text-anchor="end">Hospitalar</text>
+    <text class="sub" x="545" y="390" text-anchor="end">Indicadores de saúde</text>
   </svg>
 </div></header>
 
 <section class="band" style="padding-top:0"><div class="in">
   <div class="facts">
-    <div><b>3</b><span>projetos completos</span></div>
-    <div><b>14</b><span>páginas no painel SerraClara</span></div>
-    <div><b>12</b><span>meses de série no painel hospitalar</span></div>
-    <div><b>12</b><span>medidas de bioimpedância no Programa Fit</span></div>
+    <div><b>4</b><span>painéis completos</span></div>
+    <div><b>14</b><span>páginas no painel de Finanças</span></div>
+    <div><b>5</b><span>edições do REFIS comparadas</span></div>
+    <div><b>9</b><span>indicadores de saúde com meta</span></div>
   </div>
 </div></section>
 
 <section class="band" id="projetos"><div class="in">
   <h2>Projetos</h2>
-  <p class="mut" style="margin-top:12px">Cada linha é um projeto entregue. Os dados mostrados são fictícios, criados para demonstração.</p>
+  <p class="mut" style="margin-top:12px">Cada linha é um painel entregue. Para divulgar, todos foram recriados para a Prefeitura de Serra Clara, uma cidade fictícia: nomes, documentos e valores são meramente ilustrativos.</p>
 
   <div class="route" style="margin-top:20px">
 
-    <!-- SerraClara -->
-    <article class="stop" style="--c:var(--red)" id="serraclara">
-      <div class="line-name">Linha vermelha · Gestão pública</div>
+    <article class="stop" style="--c:var(--red)" id="financas">
+      <div class="line-name">Linha vermelha · Finanças municipais</div>
       <div class="proj">
         <div class="txt">
-          <h3 style="font-size:clamp(26px,3vw,34px)">SerraClara — Dashboard da Secretaria de Finanças</h3>
+          <h3 style="font-size:clamp(26px,3vw,34px)">Contribuintes &amp; Dívida Ativa — Secretaria de Finanças</h3>
           <p>Painel de 14 páginas que reúne os indicadores de contribuintes, tributos, dívida ativa e cobrança de um município. Cada área abre com os números principais do exercício, gráficos e um quadro de insights que resume o que os dados mostram.</p>
           <ul class="hl">
             <li>Tributos lado a lado: lançado × arrecadado para IPTU, ITBI, ISS, TFE e taxas, com inadimplência e isenções</li>
@@ -174,7 +174,7 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
             <li>Tema claro e escuro, e uma API simulada pronta para ser trocada pela API Laravel real</li>
           </ul>
           <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Chart.js</span><span>Laravel (API)</span><span>Exportação PDF/Excel</span></div>
-          <a class="go" href="https://davi3103.github.io/dashdesmostracao/" target="_blank" rel="noopener">Ver o dashboard ao vivo →</a>
+          <a class="go" href="serraclara-financas/inicio.html">Abrir o painel →</a>
         </div>
         <div class="screen" aria-hidden="true">
           <svg viewBox="0 0 520 340">
@@ -202,21 +202,106 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
       </div>
     </article>
 
-    <!-- Hospital -->
-    <article class="stop" style="--c:var(--blue)" id="hospital">
-      <div class="line-name">Linha azul · Saúde</div>
+    <article class="stop" style="--c:var(--blue)" id="cobranca">
+      <div class="line-name">Linha azul · Cobrança e arrecadação</div>
+      <div class="proj">
+        <div class="txt">
+          <h3 style="font-size:clamp(26px,3vw,34px)">Resultados da Cobrança — Central de Recuperação de Débitos</h3>
+          <p>Acompanha a arrecadação da equipe de cobrança contra as metas do mês e do ano: quanto já entrou, quanto falta por dia útil e quem está puxando o resultado, na cobrança direta (analistas) e na indireta (internet e código de barras).</p>
+          <ul class="hl">
+            <li>Três visões: acompanhamento do mês, comparativo mensal e evolução diária</li>
+            <li>Meta do mês com ritmo esperado, valor necessário por dia útil e saldo contra o ritmo</li>
+            <li>Ranking por analista com conversão, ticket médio e filtro por pessoa; mapa de calor analista × mês</li>
+            <li>Comparação com o mês anterior e com o mesmo mês do ano anterior, ritmo acumulado por dia útil e mix de tributos</li>
+            <li>Calendário do mês, boletos gerados por dia, exportação para Excel e PDF e cópia direta para planilha</li>
+          </ul>
+          <div class="stack"><span>JavaScript</span><span>Chart.js</span><span>Metas e ritmo</span><span>Exportação PDF/Excel</span><span>Tema claro e escuro</span></div>
+          <a class="go" href="serraclara-cobranca/index.html">Abrir o painel →</a>
+        </div>
+        <div class="screen" aria-hidden="true">
+          <svg viewBox="0 0 520 340">
+            <rect width="520" height="340" fill="#f4f6fb"/>
+            <rect width="520" height="16" fill="#030d32"/>
+            <rect y="16" width="520" height="46" fill="#ffffff"/>
+            <path d="M14 16 H130 V50 Q130 62 118 62 H14 Z" fill="#06189f"/>
+            <rect x="146" y="28" width="150" height="11" rx="5" fill="#051791"/>
+            <rect x="146" y="45" width="210" height="6" rx="3" fill="#94a3b8"/>
+            <rect y="62" width="520" height="22" fill="#2f46f3"/>
+            <g fill="#ffffff" opacity=".85"><rect x="16" y="70" width="90" height="6" rx="3"/><rect x="120" y="70" width="70" height="6" rx="3"/><rect x="204" y="70" width="60" height="6" rx="3"/></g>
+            <g fill="#06189f"><rect x="14" y="96" width="158" height="62" rx="8"/><rect x="181" y="96" width="158" height="62" rx="8"/><rect x="348" y="96" width="158" height="62" rx="8"/></g>
+            <g fill="#ffffff"><rect x="24" y="116" width="90" height="12" rx="3"/><rect x="191" y="116" width="80" height="12" rx="3"/><rect x="358" y="116" width="96" height="12" rx="3"/></g>
+            <g fill="rgba(255,255,255,.25)"><rect x="24" y="138" width="138" height="5" rx="2"/><rect x="191" y="138" width="138" height="5" rx="2"/><rect x="358" y="138" width="138" height="5" rx="2"/></g>
+            <g fill="#17c1e8"><rect x="24" y="138" width="22" height="5" rx="2"/><rect x="191" y="138" width="60" height="5" rx="2"/><rect x="358" y="138" width="16" height="5" rx="2"/></g>
+            <rect x="14" y="168" width="246" height="158" rx="8" fill="#ffffff"/>
+            <g><rect x="80" y="184" width="160" height="10" rx="3" fill="#2f46f3"/><rect x="80" y="200" width="70" height="10" rx="3" fill="#0a8db0"/><rect x="80" y="216" width="34" height="10" rx="3" fill="#ee6425"/><rect x="80" y="232" width="22" height="10" rx="3" fill="#d64545"/><rect x="80" y="248" width="16" height="10" rx="3" fill="#7b5cd6"/><rect x="80" y="264" width="10" height="10" rx="3" fill="#17c1e8"/></g>
+            <g fill="#94a3b8"><rect x="24" y="186" width="44" height="6" rx="3"/><rect x="24" y="202" width="36" height="6" rx="3"/><rect x="24" y="218" width="30" height="6" rx="3"/><rect x="24" y="234" width="38" height="6" rx="3"/><rect x="24" y="250" width="30" height="6" rx="3"/><rect x="24" y="266" width="26" height="6" rx="3"/></g>
+            <rect x="270" y="168" width="236" height="158" rx="8" fill="#ffffff"/>
+            <path d="M284 300 L500 190" stroke="#ee6425" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <path d="M284 300 L300 296 L316 290 L332 284 L340 282 L340 312 L284 312 Z" fill="rgba(47,70,243,.15)"/>
+            <path d="M284 300 L300 296 L316 290 L332 284 L340 282" stroke="#051791" stroke-width="3" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <article class="stop" style="--c:var(--amber)" id="refis">
+      <div class="line-name">Linha âmbar · Regularização fiscal</div>
+      <div class="proj">
+        <div class="txt">
+          <h3 style="font-size:clamp(26px,3vw,34px)">REFIS — Programa Especial de Regularização Fiscal</h3>
+          <p>Painel do programa de parcelamento com desconto: acompanha as adesões da edição em andamento, a situação de cada acordo, a renúncia de receita prevista na lei e o histórico de todas as edições desde 2021.</p>
+          <ul class="hl">
+            <li>Situação dos acordos (pago à vista, em dia, em atraso, revogado) com clique que abre a lista filtrada</li>
+            <li>Renúncia de receita prevista na lei × dispensada de verdade, por tributo</li>
+            <li>Ritmo de adesão comparado às edições anteriores no mesmo ponto do programa</li>
+            <li>Calendários de acordos e arrecadação por dia, adesão mês a mês e inadimplência por edição</li>
+            <li>Lista de quem aderiu com busca por número, CRC, nome, situação e modalidade, e exportação</li>
+          </ul>
+          <div class="stack"><span>JavaScript</span><span>Chart.js</span><span>Regras da lei</span><span>Busca e paginação</span><span>Exportação PDF/Excel</span></div>
+          <a class="go dark" href="serraclara-refis/login.html">Abrir o painel →</a>
+        </div>
+        <div class="screen" aria-hidden="true">
+          <svg viewBox="0 0 520 340">
+            <rect width="520" height="340" fill="#f4f6fb"/>
+            <rect width="520" height="16" fill="#030d32"/>
+            <rect y="16" width="520" height="46" fill="#ffffff"/>
+            <path d="M14 16 H130 V50 Q130 62 118 62 H14 Z" fill="#06189f"/>
+            <rect x="146" y="28" width="170" height="11" rx="5" fill="#051791"/>
+            <rect y="62" width="520" height="22" fill="#2f46f3"/>
+            <rect x="14" y="94" width="492" height="52" rx="8" fill="#06189f"/>
+            <rect x="26" y="106" width="150" height="11" rx="4" fill="#ffffff"/><rect x="26" y="124" width="220" height="6" rx="3" fill="rgba(255,255,255,.5)"/>
+            <rect x="420" y="106" width="30" height="20" rx="3" fill="#ffffff"/><rect x="464" y="106" width="30" height="20" rx="3" fill="#ffffff"/>
+            <rect x="26" y="136" width="468" height="4" rx="2" fill="rgba(255,255,255,.25)"/><rect x="26" y="136" width="230" height="4" rx="2" fill="#17c1e8"/>
+            <g fill="#ffffff"><rect x="14" y="156" width="117" height="50" rx="8"/><rect x="139" y="156" width="117" height="50" rx="8"/><rect x="264" y="156" width="117" height="50" rx="8"/></g>
+            <rect x="389" y="156" width="117" height="50" rx="8" fill="#1d8f4e"/>
+            <g fill="#344767"><rect x="24" y="180" width="84" height="11" rx="3"/><rect x="149" y="180" width="80" height="11" rx="3"/><rect x="274" y="180" width="40" height="11" rx="3"/></g>
+            <rect x="399" y="180" width="60" height="11" rx="3" fill="#ffffff"/>
+            <g><rect x="14" y="216" width="94" height="110" rx="8" fill="#ffffff"/><rect x="14" y="216" width="94" height="4" fill="#1d8f4e"/>
+            <rect x="113" y="216" width="94" height="110" rx="8" fill="#ffffff"/><rect x="113" y="216" width="94" height="4" fill="#c93c3c"/>
+            <rect x="212" y="216" width="94" height="110" rx="8" fill="#ffffff"/><rect x="212" y="216" width="94" height="4" fill="#7b1f45"/>
+            <rect x="311" y="216" width="94" height="110" rx="8" fill="#ffffff"/><rect x="311" y="216" width="94" height="4" fill="#0a8db0"/>
+            <rect x="410" y="216" width="96" height="110" rx="8" fill="#e9ecff"/></g>
+            <g fill="#344767"><rect x="24" y="248" width="70" height="10" rx="3"/><rect x="123" y="248" width="66" height="10" rx="3"/><rect x="222" y="248" width="70" height="10" rx="3"/><rect x="321" y="248" width="74" height="10" rx="3"/><rect x="420" y="248" width="74" height="10" rx="3"/></g>
+            <g fill="#94a3b8"><rect x="24" y="268" width="60" height="5" rx="2"/><rect x="123" y="268" width="56" height="5" rx="2"/><rect x="222" y="268" width="64" height="5" rx="2"/><rect x="321" y="268" width="50" height="5" rx="2"/><rect x="420" y="268" width="60" height="5" rx="2"/></g>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <article class="stop" style="--c:var(--green)" id="hospital">
+      <div class="line-name">Linha verde · Saúde</div>
       <div class="proj">
         <div class="txt">
           <h3 style="font-size:clamp(26px,3vw,34px)">Painel de Indicadores Hospitalares</h3>
-          <p>Dashboard para a gestão de um hospital geral acompanhar ocupação, movimentação de pacientes, mortalidade e infecção hospitalar, mês a mês e por unidade de internação.</p>
+          <p>Dashboard para a gestão do hospital municipal acompanhar ocupação, permanência, segurança do paciente e experiência, mês a mês e por unidade de internação, sempre contra a meta de referência.</p>
           <ul class="hl">
-            <li>Série de 12 meses com leitos, pacientes-dia, saídas e óbitos</li>
-            <li>Comparação entre setores para encontrar onde a ocupação ou as infecções (IRAS) fogem do padrão</li>
-            <li>Cada número mostra de onde veio: fontes de dados identificadas no próprio painel</li>
-            <li>Pronto para trocar a amostra pelos dados reais do hospital</li>
+            <li>Nove indicadores com meta, variação sobre o mês anterior e tendência de 12 meses</li>
+            <li>Ocupação com faixa de meta, saídas, mortalidade, readmissão, IRAS e quedas</li>
+            <li>Comparação entre setores para encontrar onde a ocupação ou as infecções fogem do padrão</li>
+            <li>Fórmulas visíveis e prontas para receber os dados reais do hospital</li>
           </ul>
-          <div class="stack"><span>Visualização de dados</span><span>Indicadores de saúde</span><span>CSV</span><span>Dashboard web</span></div>
-          <a class="go" href="https://claude.ai/artifact/JomhWsLfRqobU14ZNyeBgj">Abrir o painel →</a>
+          <div class="stack"><span>Indicadores de saúde</span><span>Chart.js</span><span>Metas ONA/JCI</span><span>Exportação PDF/Excel</span></div>
+          <a class="go" href="serraclara-hospital/index.html">Abrir o painel →</a>
         </div>
         <div class="screen" aria-hidden="true">
           <svg viewBox="0 0 520 340">
@@ -240,50 +325,6 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
       </div>
     </article>
 
-    <!-- Programa Fit -->
-    <article class="stop" style="--c:var(--green)" id="fit">
-      <div class="line-name">Linha verde · Nutrição e bem-estar</div>
-      <div class="proj">
-        <div class="txt">
-          <h3 style="font-size:clamp(26px,3vw,34px)">Programa Fit</h3>
-          <p>Aplicação web para acompanhar alimentação e composição corporal. Calcula metas a partir do exame de bioimpedância e mostra, refeição a refeição, quanto falta de calorias, proteína, carboidrato, gordura, fibra e água.</p>
-          <ul class="hl">
-            <li>Diário com seis refeições e base de alimentos com valores da tabela TACO, editável</li>
-            <li>Registro de exames de bioimpedância (peso, gordura, massa magra, água, gordura visceral, TMB e mais) com cálculos automáticos</li>
-            <li>Metas calculadas: TMB por Katch-McArdle ou Mifflin-St Jeor, gasto diário por nível de atividade, déficit e divisão de macros</li>
-            <li>Gráficos de evolução e dados salvos na conta do usuário, com cópia local</li>
-          </ul>
-          <div class="stack"><span>JavaScript</span><span>SVG</span><span>Banco de dados por usuário</span><span>Design responsivo</span></div>
-          <a class="go" href="https://claude.ai/artifact/BvtpsSW6XjxaGH57qcGHmc">Abrir o app →</a>
-        </div>
-        <div class="screen" aria-hidden="true">
-          <svg viewBox="0 0 520 340">
-            <rect width="520" height="340" fill="#f5f9fe"/>
-            <rect width="520" height="64" fill="url(#gfit)"/>
-            <defs><linearGradient id="gfit" x1="0" x2="1"><stop offset="0" stop-color="#e7f1fd"/><stop offset="1" stop-color="#e4f6eb"/></linearGradient></defs>
-            <text x="20" y="32" font-family="Figtree,sans-serif" font-weight="800" font-size="20" fill="#2a7bd6">Programa <tspan fill="#3fae6e">Fit</tspan></text>
-            <g fill="#5d7590"><rect x="20" y="46" width="44" height="7" rx="3"/><rect x="80" y="46" width="70" height="7" rx="3" opacity=".5"/><rect x="166" y="46" width="40" height="7" rx="3" opacity=".5"/><rect x="222" y="46" width="60" height="7" rx="3" opacity=".5"/></g>
-            <rect x="20" y="57" width="44" height="3" fill="#2a7bd6"/>
-            <g fill="#ffffff" stroke="#d5e3f3">
-              <rect x="20" y="82" width="152" height="74" rx="10" stroke="#e07a2e"/><rect x="184" y="82" width="152" height="74" rx="10"/><rect x="348" y="82" width="152" height="74" rx="10"/>
-              <rect x="20" y="168" width="480" height="152" rx="10"/>
-            </g>
-            <g fill="#141314"><rect x="32" y="108" width="70" height="14" rx="3"/><rect x="196" y="108" width="80" height="14" rx="3"/><rect x="360" y="108" width="60" height="14" rx="3"/></g>
-            <g fill="#eaf2fb"><rect x="32" y="134" width="128" height="8" rx="4"/><rect x="196" y="134" width="128" height="8" rx="4"/><rect x="360" y="134" width="128" height="8" rx="4"/></g>
-            <rect x="32" y="134" width="96" height="8" rx="4" fill="#e07a2e"/>
-            <rect x="196" y="134" width="70" height="8" rx="4" fill="#5b8def"/>
-            <rect x="360" y="134" width="108" height="8" rx="4" fill="#3aaed8"/>
-            <g fill="#5d7590" opacity=".55"><rect x="32" y="92" width="50" height="7" rx="3"/><rect x="196" y="92" width="62" height="7" rx="3"/><rect x="360" y="92" width="36" height="7" rx="3"/></g>
-            <rect x="34" y="182" width="90" height="10" rx="5" fill="#141314"/>
-            <rect x="34" y="204" width="452" height="18" fill="#e7f1fd"/>
-            <g fill="#141314" opacity=".75"><rect x="40" y="236" width="150" height="8" rx="4"/><rect x="40" y="262" width="120" height="8" rx="4"/><rect x="40" y="288" width="170" height="8" rx="4"/></g>
-            <g fill="#e07a2e"><rect x="420" y="236" width="40" height="8" rx="4"/><rect x="420" y="262" width="34" height="8" rx="4"/><rect x="420" y="288" width="44" height="8" rx="4"/></g>
-            <g fill="#5d7590" opacity=".5"><rect x="300" y="236" width="40" height="8" rx="4"/><rect x="300" y="262" width="34" height="8" rx="4"/><rect x="300" y="288" width="44" height="8" rx="4"/></g>
-          </svg>
-        </div>
-      </div>
-    </article>
-
   </div>
 </div></section>
 
@@ -291,8 +332,8 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
   <h2>O que eu entrego</h2>
   <div class="skills">
     <div class="sk" style="--c:var(--red)"><h3>Dashboards de gestão</h3><p>Indicadores-chave no topo, filtros por período e situação, gráficos que comparam meta e realizado, e insights escritos em linguagem simples.</p></div>
-    <div class="sk" style="--c:var(--blue)"><h3>Integração de dados</h3><p>Painéis ligados a APIs (como Laravel), planilhas e CSV. Quando a API ainda não existe, dados simulados mantêm a demonstração estável.</p></div>
-    <div class="sk" style="--c:var(--green)"><h3>Aplicações web sob medida</h3><p>Ferramentas com cálculo automático, registro diário e histórico salvo por usuário, que funcionam no computador e no celular.</p></div>
+    <div class="sk" style="--c:var(--blue)"><h3>Integração de dados</h3><p>Painéis ligados ao sistema tributário por API (como Laravel), planilhas e CSV. Quando a API ainda não existe, dados simulados mantêm a demonstração estável.</p></div>
+    <div class="sk" style="--c:var(--green)"><h3>Metas e ritmo diário</h3><p>Meta do mês dividida por dia útil, saldo contra o ritmo e comparação com o mês anterior e com o mesmo mês do ano passado.</p></div>
     <div class="sk" style="--c:var(--amber)"><h3>Relatórios exportáveis</h3><p>Tabelas que saem em PDF e Excel com um clique, prontas para reunião ou prestação de contas.</p></div>
     <div class="sk" style="--c:var(--black)"><h3>Interface cuidada</h3><p>Tema claro e escuro, menus organizados por área e leitura fácil para quem não é da área técnica.</p></div>
     <div class="sk" style="--c:var(--blue)"><h3>Documentação</h3><p>Cada projeto acompanha um documento explicando páginas, indicadores, arquivos e pontos de atenção.</p></div>
@@ -301,7 +342,7 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
 
 <section class="band contact" id="contato"><div class="in">
   <div>
-    <h2>Precisa de um painel para sua secretaria, clínica ou empresa?</h2>
+    <h2>Precisa de um painel para sua secretaria, hospital ou empresa?</h2>
     <p style="margin-top:14px">Conte qual decisão você quer tomar com os dados. Eu monto o painel que mostra a resposta.</p>
   </div>
   <div class="cbox">
@@ -311,7 +352,7 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
   </div>
 </div></section>
 
-<footer><div class="in">© 2026 Davi Linares · Os dados exibidos nos projetos são fictícios, criados para demonstração.</div></footer>
+<footer><div class="in">© 2026 Davi Linares · Os painéis usam dados meramente ilustrativos da cidade fictícia de Serra Clara.</div></footer>
 
 </body>
 </html>

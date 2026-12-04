@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SerraClara — Contribuintes &amp; Dívida Ativa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- CORREÇÃO (2026-08-10): aplica a classe de tema ANTES do CSS/resto da página renderizar
+     (o script principal, js/app.js, só roda no fim do <body>) — sem isso, a página pisca
+     rápido no tema escuro (padrão do :root) antes de trocar pro claro. Mesma lógica de
+     aplicarTema() em app.js, só que adiantada; app.js continua sendo a fonte da verdade pro
+     resto da sessão (clique no botão, etc.).
+     CORREÇÃO (2026-08-10, 2ª rodada): a chave do localStorage mudou de
+     "serraclara_tema" pra "serraclara_tema_v2" — o Davi tinha clicado no toggle em
+     algum momento anterior (quando o padrão ainda era escuro), então o navegador dele já
+     tinha "dark" salvo na chave antiga, e isso sobrescrevia silenciosamente o novo padrão
+     claro. Trocar a chave dá um reset limpo pra todo mundo sem precisar limpar o navegador
+     na mão. -->
+<script>(function(){try{if(localStorage.getItem("serraclara_tema_v2")!=="dark"){document.documentElement.classList.add("theme-light");}}catch(e){document.documentElement.classList.add("theme-light");}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- CORREÇÃO (2026-08-10): Poppins adicionada como fonte do tema claro (ver
+     "html.theme-light body" em style.css); o tema escuro continua com Figtree/JetBrains
+     Mono, sem mudar nada nele. -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css?v=20261002b">
+</head>
+<body>
+
+<div class="app-shell">
+<aside class="sidebar">
+<nav class="nav-wrap">
+  <a class="tab" href="inicio.html"><i class="ti ti-home"></i>Início</a>
+  <a class="tab active" href="index.html"><i class="ti ti-users"></i>Contribuintes</a>
+  <a class="tab" href="imobiliario.html"><i class="ti ti-home-dollar"></i>Imobiliário</a>
+  <a class="tab" href="mobiliario.html"><i class="ti ti-building-store"></i>Mobiliário</a>
+  <a class="tab" href="outros-tributos.html"><i class="ti ti-receipt-2"></i>Outros Tributos</a>
+  <a class="tab" href="divida-ativa.html"><i class="ti ti-gavel"></i>Dívida Ativa</a>
+  <a class="tab" href="cobranca.html"><i class="ti ti-alert-triangle"></i>Cobrança</a>
+  <a class="tab" href="cobranca-amigavel.html"><i class="ti ti-speakerphone"></i>Cobrança Amigável</a>
+  <a class="tab" href="acao-fiscal.html"><i class="ti ti-clipboard-check"></i>Ação Fiscal</a>
+  <a class="tab" href="certidoes-emitidas.html"><i class="ti ti-certificate"></i>Certidões Emitidas</a>
+  <a class="tab" href="compensacoes.html"><i class="ti ti-transfer"></i>Compensações</a>
+  <a class="tab" href="recuperacao-debitos.html"><i class="ti ti-report-money"></i>Recuperação de Débitos</a>
+  <a class="tab" href="baixas-contabeis.html"><i class="ti ti-file-off"></i>Baixas Contábeis</a>
+  <a class="tab" href="protestos.html"><i class="ti ti-stamp"></i>Protestos</a>
+</nav>
+</aside>
+<div class="main-content">
+
+<div class="ribbon">
+  <div class="ribbon-item"><span class="rdot warn" id="ribbonApiDot"></span> API</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item"><i class="ti ti-building-bank"></i> Secretaria de Finanças &middot; Serra Clara</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item" id="ribbonClock"><i class="ti ti-clock"></i> —</div>
+  <div class="ribbon-right">SerraClara</div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner" style="justify-content:center;">
+    <div style="display:flex; align-items:center; gap:16px;">
+      
+      <div>
+        <p class="brand-eyebrow">Secretaria de Finança Serra Clara  &middot; Registro Municipal</p>
+        <h1 class="brand-title">Contribuintes &amp; Dívida Ativa</h1>
+        <p class="brand-sub">Desenvolvido por Davi Linares </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CORREÇÃO (2026-08-10): cada item do menu virou uma página HTML própria (pedido do
+     Davi: "separa tudo, deixa no index os menus pra chamar as páginas" — facilita
+     manutenção, em vez de tudo dentro de um único index.html gigante com abas escondidas via
+     CSS). O menu (<nav class="nav-wrap">) agora navega de verdade entre index.html
+     (Contribuintes), imobiliario.html, mobiliario.html, outros-tributos.html,
+     divida-ativa.html, cobranca.html e acao-fiscal.html. Todas compartilham o mesmo css/style.css e
+     js/app.js — as funções de app.js checam a existência de cada elemento (ver on()/pageHas()
+     no topo do arquivo) antes de mexer nele, então rodar o mesmo app.js em páginas diferentes
+     é seguro. Mobiliário, Outros Tributos, Dívida Ativa e Cobrança continuam só placeholder
+     "em construção" — pedido do Davi pra não montar SQL/dado novo ainda, só deixar a
+     navegação pronta. -->
+
+
+<div class="wrap">
+
+  <!-- CORREÇÃO (2026-08-10): pedido do Davi — antes esta caixa abria direto com "Nenhuma
+       planilha carregada ainda" (lia como se algo tivesse dado errado), mesmo com a
+       conexão automática já em andamento por baixo dos panos (ver loadFromApi(true) no fim
+       deste arquivo). Agora ela abre num estado de "carregando" amigável; só vira a
+       mensagem de ação (clicar em Conectar/Ver dados de exemplo) se a tentativa automática
+       falhar de verdade (API offline) — troca feita via JS em loadFromApi(). -->
+  <div class="empty-state" id="emptyState">
+    <div class="seal spin" id="emptyStateSeal">
+      <i class="ti ti-loader-2"></i>
+    </div>
+    <h2 id="emptyStateTitle">Olá!</h2>
+    <p id="emptyStateText">Conectando à API, aguarde por favor...</p>
+  </div>
+
+
+  <div id="dashArea" style="display:none;">
+    <section class="section active" id="tab-painel">
+    <div class="kpi-row">
+      <div class="kpi-card k-total" id="kpiCardTotal" style="cursor:pointer;">
+        <p class="kpi-label">Contribuintes carregados</p>
+        <p class="kpi-value mono" id="kpiTotal">1.452</p>
+        <p class="kpi-foot" id="kpiTotalFoot">&nbsp;</p>
+        <!-- CORREÇÃO (2026-08-10): pedido do Davi — sub-linha com os cadastros novos do ano
+             corrente, embaixo do "Total Contribuintes". -->
+        <p class="kpi-subline" id="kpiNovosNoAno">&nbsp;</p>
+      </div>
+      <div class="kpi-card k-debt" id="kpiCardDebt" style="cursor:pointer;">
+        <p class="kpi-label">Em débito</p>
+        <p class="kpi-value mono" id="kpiDebt">340</p>
+        <p class="kpi-foot" id="kpiDebtFoot">&nbsp;</p>
+      </div>
+      <div class="kpi-card k-value">
+        <p class="kpi-label">Valor total em aberto</p>
+        <p class="kpi-value mono" id="kpiValue">R$ 2.450.000,00</p>
+        <p class="kpi-foot" id="kpiValueFoot">&nbsp;</p>
+      </div>
+      <div class="kpi-card k-due">
+        <p class="kpi-label">Certidões ajuizadas</p>
+        <p class="kpi-value mono" id="kpiDue">120</p>
+        <p class="kpi-foot" id="kpiDueFoot">&nbsp;</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Pessoa Física</p>
+        <p class="kpi-value mono" id="kpiPF">980</p>
+        <p class="kpi-foot" id="kpiPFFoot">&nbsp;</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Pessoa Jurídica</p>
+        <p class="kpi-value mono" id="kpiPJ">472</p>
+        <p class="kpi-foot" id="kpiPJFoot">&nbsp;</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Cadastros Ativos</p>
+        <p class="kpi-value mono" id="kpiAtivos">1.300</p>
+        <p class="kpi-foot" id="kpiAtivosFoot">&nbsp;</p>
+      </div>
+      <!-- CORREÇÃO (2026-08-10): card novo, pedido do Davi. dbo.Contribuintes só
+           tem cadastro "vivo" — quando um cadastro é excluído no sistema ele é movido pra
+           dbo.ContribuintesExcluidos, uma tabela separada (tipo "lixeira"). Em vez de
+           misturar cadastro válido com excluído no mesmo número, o excluído vira um card
+           à parte. Valor vem de /api/dashboard-data (campo totalExcluidos), ao vivo, sem
+           cache. -->
+      <div class="kpi-card k-inativo">
+        <p class="kpi-label">Contribuintes Excluídos</p>
+        <p class="kpi-value mono" id="kpiExcluidos">152</p>
+        <p class="kpi-foot" id="kpiExcluidosFoot">&nbsp;</p>
+      </div>
+    </div>
+
+    <div class="action-list">
+      <div class="action-list-item" id="guiasCard">
+        <div>
+          <p class="ali-title">🧾 Consultar Débito em Guias (não inscrito)</p>
+          <p class="ali-sub">Buscar por CRC ou nome — mostra guias/parcelamentos em aberto que ainda NÃO viraram certidão de dívida ativa</p>
+        </div>
+        <span class="ali-arrow">→</span>
+      </div>
+      <div class="action-list-item" id="rankingDevedoresCard">
+        <div>
+          <p class="ali-title">📋 Ranking de Devedores (Guias não inscritas)</p>
+          <p class="ali-sub">Tabela completa tipo a planilha "devedores_combinado" — Pos, Score, Classe e tudo mais, um contribuinte por linha</p>
+        </div>
+        <span class="ali-arrow">→</span>
+      </div>
+      <div class="action-list-item" id="rankingScoreCard">
+        <div>
+          <p class="ali-title">🏆 Ranking de Score</p>
+          <p class="ali-sub">Mesma base do ranking de devedores, mas ordenada pelo Score (maior pra menor) — posição 1..N própria</p>
+        </div>
+        <span class="ali-arrow">→</span>
+      </div>
+      <div class="action-list-item" id="socioCard">
+        <div>
+          <p class="ali-title">🏢 Sócios com Casa e Empresa</p>
+          <p class="ali-sub">Contribuintes que são sócios de empresa aberta na cidade E têm imóvel residencial no próprio nome</p>
+        </div>
+        <span class="ali-arrow">→</span>
+      </div>
+    </div>
+
+    <div class="panel" id="rankingScoreResumoCard" style="margin-bottom:22px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0;">🏆 Ranking de Score — Resumo</h3>
+          <p class="panel-sub" id="rankingScoreResumoFoot" style="margin:4px 0 0;">Carregando...</p>
+        </div>
+        <button id="rankingScoreResumoAbrirBtn" class="btn-ghost" style="padding:6px 12px; white-space:nowrap;">Ver ranking completo →</button>
+      </div>
+      <div class="iptu-kpi-row" id="rankingScoreResumoGrid">
+        <div class="iptu-kpi-card">
+          <p class="iptu-kpi-label">Total CRC no ranking</p>
+          <p class="iptu-kpi-value mono" id="rsResumoTotal">—</p>
+          <p class="iptu-kpi-foot">com débito em Guias não inscrito</p>
+        </div>
+        <div class="iptu-kpi-card" style="border-top-color:#1E7B34;">
+          <p class="iptu-kpi-label">Classe A</p>
+          <p class="iptu-kpi-value mono" id="rsResumoA">—</p>
+          <p class="iptu-kpi-foot" id="rsResumoAFoot">&nbsp;</p>
+        </div>
+        <div class="iptu-kpi-card" style="border-top-color:#3D8B3D;">
+          <p class="iptu-kpi-label">Classe B</p>
+          <p class="iptu-kpi-value mono" id="rsResumoB">—</p>
+          <p class="iptu-kpi-foot" id="rsResumoBFoot">&nbsp;</p>
+        </div>
+        <div class="iptu-kpi-card" style="border-top-color:#B8860B;">
+          <p class="iptu-kpi-label">Classe C</p>
+          <p class="iptu-kpi-value mono" id="rsResumoC">—</p>
+          <p class="iptu-kpi-foot" id="rsResumoCFoot">&nbsp;</p>
+        </div>
+        <div class="iptu-kpi-card" style="border-top-color:#C0392B;">
+          <p class="iptu-kpi-label">Classe D</p>
+          <p class="iptu-kpi-value mono" id="rsResumoD">—</p>
+          <p class="iptu-kpi-foot" id="rsResumoDFoot">&nbsp;</p>
+        </div>
+        <div class="iptu-kpi-card" style="border-top-color:#8E1B1B;">
+          <p class="iptu-kpi-label">Classe E</p>
+          <p class="iptu-kpi-value mono" id="rsResumoE">—</p>
+          <p class="iptu-kpi-foot" id="rsResumoEFoot">&nbsp;</p>
+        </div>
+      </div>
+      <p style="font-size:10.5px; color:var(--ink-dim); margin:12px 4px 0;">Classe calculada a partir do Score (pontos por CCM/Imóvel/cadastro completo, menos parcelas vencidas — ver <span class="mono">ranking-devedores-lib.js</span>). Mesma base do card "Ranking de Score" na lista acima; atualizado automaticamente todo dia às 20h junto com o resumo acima.</p>
+    </div>
+
+    <div class="panel" id="guiasTotalCard" style="margin-bottom:22px; padding:18px 20px; border-top:3px solid var(--red); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <div>
+        <p class="kpi-label" style="margin:0 0 8px;">Débito total em Guias (não inscrito em dívida ativa) — TODOS os contribuintes</p>
+        <p class="kpi-value mono" id="guiasTotalValue" style="font-size:26px;">—</p>
+        <p class="kpi-foot" id="guiasTotalFoot">&nbsp;</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="guiasTotalRefreshInfo" class="btn-ghost" style="padding:6px 12px; white-space:nowrap;">Como atualizar esse número?</button>
+      </div>
+    </div>
+
+    <div class="panel" id="evolucaoBaseCard" style="margin-bottom:22px;">
+      <h3 style="margin:0;">📈 Evolução da Base por Ano</h3>
+      <p class="panel-sub" style="margin:4px 0 14px;">Novos cadastros de contribuintes por ano, com divisão Pessoa Física / Pessoa Jurídica</p>
+      <div class="table-panel">
+        <table id="evolucaoBaseTabela" style="display:none;">
+          <thead>
+            <tr>
+              <th>Exercício</th>
+              <th>Novos Cadastros</th>
+              <th>Pessoa Física</th>
+              <th>Pessoa Jurídica</th>
+              <th>% PJ</th>
+            </tr>
+          </thead>
+          <tbody id="evolucaoBaseCorpo"></tbody>
+        </table>
+      </div>
+      <p id="evolucaoBaseVazio" class="panel-sub" style="display:none;">Sem dados de evolução da base ainda.</p>
+    </div>
+
+    <div class="panel" id="scoreAdimplenciaCard" style="margin-bottom:22px;">
+      <h3 style="margin:0;">🎯 Score de Adimplência</h3>
+      <p class="panel-sub" style="margin:4px 0 14px;">Percentual da base de contribuintes sem débito em aberto (dívida ativa)</p>
+      <div class="chart-box" id="chartScoreAdimplencia"></div>
+    </div>
+
+    <div class="panel" id="vinculosCard" style="margin-bottom:22px;">
+      <h3 style="margin:0;">🔗 Vínculos do Contribuinte</h3>
+      <p class="panel-sub" style="margin:4px 0 14px;">Quantos contribuintes da base têm cada tipo de vínculo (imóvel, sociedade, débito)</p>
+      <div class="chart-box" id="chartVinculos" style="height:auto; min-height:180px;"></div>
+    </div>
+
+    <div class="charts-row">
+      <div class="panel">
+        <h3>Situação das parcelas em aberto</h3>
+        <p class="panel-sub">Distribuição por status jurídico/cobrança</p>
+        <div class="chart-box" id="chartSituacao"></div>
+      </div>
+      <div class="panel">
+        <h3>Maiores devedores</h3>
+        <p class="panel-sub">Top 10 contribuintes por valor em aberto</p>
+        <div class="chart-box" id="chartTop10"></div>
+      </div>
+    </div>
+
+    <div id="tabelaContribuintesWrap" style="display:none;">
+    <div class="controls">
+      <input type="search" id="searchBox" placeholder="Buscar por nome, CRC ou CPF/CNPJ...">
+      <select id="filterTipo">
+        <option value="">Pessoa: todas</option>
+        <option value="F">Pessoa Física</option>
+        <option value="J">Pessoa Jurídica</option>
+      </select>
+      <select id="filterSituacao">
+        <option value="">Situação: todas</option>
+        <option value="Normal">Normal</option>
+        <option value="DividaAtiva">Dívida Ativa</option>
+        <option value="EmAjuizamento">Em Ajuizamento</option>
+        <option value="Ajuizada">Ajuizada</option>
+      </select>
+      <select id="filterNatureza">
+        <option value="">Natureza: todas</option>
+      </select>
+      <label class="chip-toggle">
+        <input type="checkbox" id="onlyDebt" checked> Só quem está em débito
+      </label>
+      <span class="result-count" id="resultCount"></span>
+      <button id="btnExportInline" style="padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font-family:'Figtree',sans-serif; font-size:12.5px; cursor:pointer;">⇩ Exportar Excel</button>
+    </div>
+
+    <div class="table-panel">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:26px;"></th>
+            <th class="sortable" data-key="nome">Contribuinte <span class="arrow">▾</span></th>
+            <th class="sortable" data-key="tipo">Tipo</th>
+            <th>Endereço</th>
+            <th>Natureza</th>
+            <th class="sortable" data-key="parcelas">Qtd. certidões <span class="arrow">▾</span></th>
+            <th class="sortable" data-key="valor">Valor em aberto <span class="arrow">▾</span></th>
+            <th class="sortable" data-key="proxvenc">Exercício mais recente <span class="arrow">▾</span></th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>João Fictício da Silva<br><small class="mono">CPF: 123.456.789-00</small></td>
+  <td>F</td>
+  <td>Rua Fictícia, 123, Centro</td>
+  <td>IPTU</td>
+  <td>2</td>
+  <td>R$ 1.500,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Empresa Falsa LTDA<br><small class="mono">CNPJ: 00.111.222/0001-33</small></td>
+  <td>J</td>
+  <td>Av. Inventada, 456, Distrito Industrial</td>
+  <td>ISS</td>
+  <td>5</td>
+  <td>R$ 15.200,00</td>
+  <td>2024</td>
+  <td><span class="badge error">Ajuizada</span></td>
+</tr>
+<!-- CORREÇÃO (09/09/2026, Davi): tabela expandida de 2 pra 23 linhas de exemplo — mesmo
+     elenco fictício usado em js/mock-data.js (contribuintes 3-23), só que digitado direto
+     aqui porque esta página é 100% estática (sem fetch, sem mock-api). Mantém a mesma
+     variedade de Natureza/Situação já usada nas 2 linhas originais acima. -->
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Maria Aparecida Nogueira<br><small class="mono">CPF: 234.567.890-11</small></td>
+  <td>F</td>
+  <td>Rua das Acácias, 45, Jardim das Flores</td>
+  <td>IPTU</td>
+  <td>1</td>
+  <td>R$ 480,00</td>
+  <td>2026</td>
+  <td><span class="badge ok">Normal</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Comércio Fictício Serra Clara ME<br><small class="mono">CNPJ: 11.222.333/0001-44</small></td>
+  <td>J</td>
+  <td>Rua do Comércio, 210, Centro</td>
+  <td>ISS</td>
+  <td>3</td>
+  <td>R$ 8.940,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Carlos Eduardo Ferraz<br><small class="mono">CPF: 345.678.901-22</small></td>
+  <td>F</td>
+  <td>Rua dos Ipês, 78, Bela Vista</td>
+  <td>ITBI</td>
+  <td>2</td>
+  <td>R$ 3.120,00</td>
+  <td>2025</td>
+  <td><span class="badge violet">Em Ajuizamento</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Indústria Modelo Exemplar S/A<br><small class="mono">CNPJ: 22.333.444/0001-55</small></td>
+  <td>J</td>
+  <td>Av. Central Fictícia, 900, Distrito Industrial</td>
+  <td>ISS</td>
+  <td>7</td>
+  <td>R$ 62.480,00</td>
+  <td>2023</td>
+  <td><span class="badge error">Ajuizada</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Fernanda Beatriz Camargo<br><small class="mono">CPF: 456.789.012-33</small></td>
+  <td>F</td>
+  <td>Av. Serra Verde, 210, Alto da Serra</td>
+  <td>Taxas</td>
+  <td>1</td>
+  <td>R$ 210,00</td>
+  <td>2026</td>
+  <td><span class="badge ok">Normal</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Construtora Horizonte Inventada LTDA<br><small class="mono">CNPJ: 33.444.555/0001-66</small></td>
+  <td>J</td>
+  <td>Rua Nova Esperança, 340, Vila Operária</td>
+  <td>ITBI</td>
+  <td>4</td>
+  <td>R$ 27.650,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Ricardo Antunes Vale<br><small class="mono">CPF: 567.890.123-44</small></td>
+  <td>F</td>
+  <td>Rua Modelo, 33, Vila Serra Clara</td>
+  <td>IPTU</td>
+  <td>2</td>
+  <td>R$ 2.340,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Distribuidora Vale Verde EIRELI<br><small class="mono">CNPJ: 44.555.666/0001-77</small></td>
+  <td>J</td>
+  <td>Rua Exemplo, 145, Parque das Águas</td>
+  <td>Taxas</td>
+  <td>1</td>
+  <td>R$ 690,00</td>
+  <td>2026</td>
+  <td><span class="badge ok">Normal</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Juliana Marques Pontes<br><small class="mono">CPF: 678.901.234-55</small></td>
+  <td>F</td>
+  <td>Rua Exemplo, 90, Parque das Águas</td>
+  <td>IPTU</td>
+  <td>6</td>
+  <td>R$ 41.900,00</td>
+  <td>2022</td>
+  <td><span class="badge error">Ajuizada</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Supermercados Bom Preço Fictício LTDA<br><small class="mono">CNPJ: 55.666.777/0001-88</small></td>
+  <td>J</td>
+  <td>Av. Serra Verde, 480, Bela Vista</td>
+  <td>ISS</td>
+  <td>3</td>
+  <td>R$ 12.760,00</td>
+  <td>2024</td>
+  <td><span class="badge violet">Em Ajuizamento</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Paulo Henrique Bezerra<br><small class="mono">CPF: 789.012.345-66</small></td>
+  <td>F</td>
+  <td>Rua das Palmeiras, 15, Recanto Verde</td>
+  <td>Taxas</td>
+  <td>2</td>
+  <td>R$ 1.580,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Farmácia Saúde Plena Exemplo LTDA<br><small class="mono">CNPJ: 66.777.888/0001-99</small></td>
+  <td>J</td>
+  <td>Rua Fictícia, 60, Centro</td>
+  <td>ISS</td>
+  <td>1</td>
+  <td>R$ 940,00</td>
+  <td>2026</td>
+  <td><span class="badge ok">Normal</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Aline Cristina Rezende<br><small class="mono">CPF: 890.123.456-77</small></td>
+  <td>F</td>
+  <td>Rua Bela Vista Inventada, 61, Bela Vista</td>
+  <td>IPTU</td>
+  <td>1</td>
+  <td>R$ 320,00</td>
+  <td>2026</td>
+  <td><span class="badge ok">Normal</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Transportadora Serra Alta LTDA<br><small class="mono">CNPJ: 77.888.999/0001-10</small></td>
+  <td>J</td>
+  <td>Av. Inventada, 700, Distrito Industrial</td>
+  <td>ITBI</td>
+  <td>5</td>
+  <td>R$ 34.120,00</td>
+  <td>2024</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Marcelo Tavares Nunes<br><small class="mono">CPF: 901.234.567-88</small></td>
+  <td>F</td>
+  <td>Rua dos Girassóis, 5, Jardim Primavera</td>
+  <td>ITBI</td>
+  <td>3</td>
+  <td>R$ 9.870,00</td>
+  <td>2023</td>
+  <td><span class="badge violet">Em Ajuizamento</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Restaurante Sabor Caseiro Fictício ME<br><small class="mono">CNPJ: 88.999.000/0001-21</small></td>
+  <td>J</td>
+  <td>Rua das Palmeiras, 22, Recanto Verde</td>
+  <td>ISS</td>
+  <td>8</td>
+  <td>R$ 71.300,00</td>
+  <td>2021</td>
+  <td><span class="badge error">Ajuizada</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Débora Lins Carvalho<br><small class="mono">CPF: 012.345.678-99</small></td>
+  <td>F</td>
+  <td>Rua Nova Esperança, 172, Vila Operária</td>
+  <td>IPTU</td>
+  <td>2</td>
+  <td>R$ 4.560,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Auto Peças Central Inventada LTDA<br><small class="mono">CNPJ: 99.000.111/0001-32</small></td>
+  <td>J</td>
+  <td>Rua do Comércio, 315, Centro</td>
+  <td>Taxas</td>
+  <td>1</td>
+  <td>R$ 560,00</td>
+  <td>2026</td>
+  <td><span class="badge ok">Normal</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Eduardo Malta Siqueira<br><small class="mono">CPF: 111.222.333-44</small></td>
+  <td>F</td>
+  <td>Av. Central Fictícia, 300, Centro</td>
+  <td>IPTU</td>
+  <td>5</td>
+  <td>R$ 28.900,00</td>
+  <td>2022</td>
+  <td><span class="badge error">Ajuizada</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-building-store"></i></td>
+  <td>Padaria Pão Dourado Exemplo ME<br><small class="mono">CNPJ: 10.111.222/0001-43</small></td>
+  <td>J</td>
+  <td>Rua dos Girassóis, 18, Jardim Primavera</td>
+  <td>ISS</td>
+  <td>2</td>
+  <td>R$ 5.430,00</td>
+  <td>2025</td>
+  <td><span class="badge warn">Dívida Ativa</span></td>
+</tr>
+<tr>
+  <td><i class="ti ti-user"></i></td>
+  <td>Patrícia Gouveia Farias<br><small class="mono">CPF: 222.333.444-55</small></td>
+  <td>F</td>
+  <td>Rua do Comércio, 88, Centro</td>
+  <td>Taxas</td>
+  <td>3</td>
+  <td>R$ 6.780,00</td>
+  <td>2024</td>
+  <td><span class="badge violet">Em Ajuizamento</span></td>
+</tr>
+</tbody>
+      </table>
+      <div class="empty-filtered" id="emptyFiltered" style="display:none;">Nenhum contribuinte encontrado com esses filtros.</div>
+      <div class="pager">
+        <span id="pagerInfo">&nbsp;</span>
+        <div class="pages">
+          <button id="pagerPrev">&larr; Anterior</button>
+          <span id="pagerNum" class="mono">1 / 1</span>
+          <button id="pagerNext">Próxima &rarr;</button>
+        </div>
+      </div>
+    </div>
+    </div>
+    </section>
+
+    <div id="guiasModalBg" style="display:none; position:fixed; inset:0; background:rgba(20,24,28,0.55); z-index:100; align-items:center; justify-content:center;">
+      <div style="background:var(--panel); border-radius:18px; width:min(760px,92vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Débito em Guias (não inscrito em dívida ativa)</h3>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="guiasExportBtn" class="btn-ghost" style="padding:4px 10px;">⇩ Exportar Excel</button>
+            <button id="guiasModalClose" class="btn-ghost" style="padding:4px 10px;">✕</button>
+          </div>
+        </div>
+        <div style="padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="guiasSearchBox" placeholder="CRC, nome ou inscrição imobiliária..." style="flex:1; min-width:200px; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-family:'Figtree',sans-serif;">
+          <select id="guiasFiltroNatureza" style="padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-family:'Figtree',sans-serif;">
+            <option value="">Todas as naturezas</option>
+          </select>
+          <select id="guiasFiltroSituacao" style="padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-family:'Figtree',sans-serif;">
+            <option value="">Todas</option>
+            <option value="avencer">Só a vencer</option>
+            <option value="vencida">Só vencidas</option>
+          </select>
+          <button id="guiasSearchBtn" class="btn-ghost" style="padding:8px 14px;">Buscar</button>
+        </div>
+        <div id="guiasResults" style="padding:14px 20px; overflow-y:auto; flex:1;">
+          <p class="addr-line">Digite um CRC, nome ou inscrição imobiliária e clique em buscar (nome/inscrição só funcionam depois de "Conectar à API").</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="rankingModalBg" style="display:none; position:fixed; inset:0; background:rgba(20,24,28,0.55); z-index:100; align-items:center; justify-content:center;">
+      <div style="background:var(--panel); border-radius:18px; width:min(1400px,96vw); max-height:92vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;" id="rankingModalTitle">Ranking de Devedores (Guias não inscritas em dívida ativa)</h3>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="rankingExportBtn" class="btn-ghost" style="padding:4px 10px;">⇩ Exportar Excel</button>
+            <button id="rankingModalClose" class="btn-ghost" style="padding:4px 10px;">✕</button>
+          </div>
+        </div>
+        <p id="rankingInfo" class="addr-line" style="margin:8px 20px 0;">Carregando...</p>
+        <div style="padding:10px 20px; border-bottom:1px solid var(--line); display:flex; gap:8px;">
+          <input type="text" id="rankingSearchBox" placeholder="Filtrar por nome ou CRC..." style="flex:1; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-family:'Figtree',sans-serif;">
+        </div>
+        <div id="rankingResults" style="padding:14px 20px; overflow:auto; flex:1;">
+          <p class="addr-line">Carregando ranking...</p>
+        </div>
+        <div style="padding:10px 20px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <button id="rankingPagAnterior" class="btn-ghost" style="padding:4px 10px;">← Anterior</button>
+          <span id="rankingPagInfo" class="addr-line">—</span>
+          <button id="rankingPagProxima" class="btn-ghost" style="padding:4px 10px;">Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="socioModalBg" style="display:none; position:fixed; inset:0; background:rgba(20,24,28,0.55); z-index:100; align-items:center; justify-content:center;">
+      <div style="background:var(--panel); border-radius:18px; width:min(1000px,92vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Sócios com Casa e Empresa</h3>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="socioExportBtn" class="btn-ghost" style="padding:4px 10px;">⇩ Exportar Excel</button>
+            <button id="socioModalClose" class="btn-ghost" style="padding:4px 10px;">✕</button>
+          </div>
+        </div>
+        <div style="padding:14px 20px; border-bottom:1px solid var(--line);">
+          <input type="search" id="socioSearchBox" placeholder="Nome do sócio, nome da empresa ou CRC... (vazio = primeiros 50)" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:10px; font-family:'Figtree',sans-serif;">
+        </div>
+        <div id="socioResults" style="padding:14px 20px; overflow-y:auto; flex:1;">
+          <p class="addr-line">Clique em buscar (ou digite um nome/CRC) pra listar.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="parcelasModalBg" style="display:none; position:fixed; inset:0; background:rgba(20,24,28,0.55); z-index:150; align-items:center; justify-content:center;">
+      <div style="background:var(--panel); border-radius:18px; width:min(620px,92vw); max-height:86vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;" id="parcelasModalTitle">Vencimentos das parcelas</h3>
+          <button id="parcelasModalClose" class="btn-ghost" style="padding:4px 10px; color:var(--ink); border-color:var(--line);">✕</button>
+        </div>
+        <div id="parcelasModalBody" style="padding:14px 20px; overflow-y:auto; flex:1;">
+          <p class="addr-line">Carregando parcelas...</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<script src="js/app.js?v=20261002a"></script>
+</body>
+</html>

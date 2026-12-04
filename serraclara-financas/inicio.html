@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SerraClara — Contribuintes &amp; Dívida Ativa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{if(localStorage.getItem("serraclara_tema_v2")!=="dark"){document.documentElement.classList.add("theme-light");}}catch(e){document.documentElement.classList.add("theme-light");}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="css/style.css?v=20261002b">
+</head>
+<body>
+
+<div class="app-shell">
+<aside class="sidebar">
+<nav class="nav-wrap">
+  <a class="tab active" href="inicio.html"><i class="ti ti-home"></i>Início</a>
+  <a class="tab" href="index.html"><i class="ti ti-users"></i>Contribuintes</a>
+  <a class="tab" href="imobiliario.html"><i class="ti ti-home-dollar"></i>Imobiliário</a>
+  <a class="tab" href="mobiliario.html"><i class="ti ti-building-store"></i>Mobiliário</a>
+  <a class="tab" href="outros-tributos.html"><i class="ti ti-receipt-2"></i>Outros Tributos</a>
+  <a class="tab" href="divida-ativa.html"><i class="ti ti-gavel"></i>Dívida Ativa</a>
+  <a class="tab" href="cobranca.html"><i class="ti ti-alert-triangle"></i>Cobrança</a>
+  <a class="tab" href="cobranca-amigavel.html"><i class="ti ti-speakerphone"></i>Cobrança Amigável</a>
+  <a class="tab" href="acao-fiscal.html"><i class="ti ti-clipboard-check"></i>Ação Fiscal</a>
+  <a class="tab" href="certidoes-emitidas.html"><i class="ti ti-certificate"></i>Certidões Emitidas</a>
+  <a class="tab" href="compensacoes.html"><i class="ti ti-transfer"></i>Compensações</a>
+  <a class="tab" href="recuperacao-debitos.html"><i class="ti ti-report-money"></i>Recuperação de Débitos</a>
+  <a class="tab" href="baixas-contabeis.html"><i class="ti ti-file-off"></i>Baixas Contábeis</a>
+  <a class="tab" href="protestos.html"><i class="ti ti-stamp"></i>Protestos</a>
+</nav>
+</aside>
+<div class="main-content">
+
+<div class="ribbon">
+  <div class="ribbon-item"><span class="rdot warn" id="ribbonApiDot"></span> API</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item"><i class="ti ti-building-bank"></i> Secretaria de Finanças &middot; Serra Clara</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item" id="ribbonClock"><i class="ti ti-clock"></i> —</div>
+  <div class="ribbon-right">SerraClara</div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner" style="justify-content:center;">
+    <div style="display:flex; align-items:center; gap:16px;">
+      
+      <div>
+        <p class="brand-eyebrow">Secretaria de Finança Serra Clara  &middot; Registro Municipal</p>
+        <h1 class="brand-title">Contribuintes &amp; Dívida Ativa</h1>
+        <p class="brand-sub">Desenvolvido por Davi Linares </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="wrap">
+
+  <!-- CRIADA (04/09/2026) — pedido do Davi: "traga todos os menus pra lateral do desh, embaixo
+       de Contribuinte, e faça uma pagina inicial, só com os principais kpis". Página de
+       ENTRADA do dashboard (link "Início", primeiro item da sidebar em todas as páginas — ver
+       resources/paginas-node/*.html), com 1 card por aba, mostrando só o KPI mais
+       representativo de cada uma (não duplica os painéis completos, que continuam em cada
+       aba própria). Clicar num card leva direto pra aba correspondente.
+
+       Cada card busca seu próprio endpoint AO VIVO no carregamento da página (fetch simples,
+       sem dependência entre eles — um card não trava os outros se a API dele estiver
+       offline/sem cache). Enquanto não roda o "php artisan xxx:calcular" da respectiva aba
+       (ou se o cache ainda não existir), o card mostra "Ainda não calculado" — mesmo
+       comportamento gracioso que cada aba já tem sozinha, só que resumido aqui num card só.
+       Ver o <script> no fim deste arquivo pra mapa endpoint -> campo de cada card. -->
+
+  <section class="section active" id="tab-inicio">
+
+    <div class="home-hero">
+      <h2 id="homeSaudacao">Olá!</h2>
+      <p>Visão geral dos principais indicadores de todas as abas do dashboard. Clique em qualquer card pra abrir a aba com o detalhamento completo.</p>
+    </div>
+
+    <div class="home-kpi-grid">
+
+      <a class="home-kpi-card hk-c1" href="index.html" id="hkContribuintes" data-endpoint="/api/dashboard-data/resumo" data-field="qtdContribuintes" data-formato="numero" data-comando="contribuintes:calcular-dashboard">
+        <div class="hk-icon"><i class="ti ti-users"></i></div>
+        <p class="hk-label">Contribuintes</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c2" href="imobiliario.html" id="hkImobiliario" data-endpoint="/api/iptu/lancado-cache" data-field="totalLancado" data-formato="moeda" data-comando="iptu:calcular-lancado">
+        <div class="hk-icon"><i class="ti ti-home-dollar"></i></div>
+        <p class="hk-label">Imobiliário &middot; IPTU Lançado</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c3" href="mobiliario.html" id="hkMobiliario" data-endpoint="/api/mobiliario/cadastro/kpis-cache" data-field="totalAtivas" data-formato="numero" data-comando="mobiliario:calcular-cadastro-kpis">
+        <div class="hk-icon"><i class="ti ti-building-store"></i></div>
+        <p class="hk-label">Mobiliário &middot; Empresas Ativas</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c4" href="outros-tributos.html" id="hkOutrosTributos" data-endpoint="/api/outros-tributos/cache" data-field="aberto" data-formato="moeda" data-comando="outros-tributos:calcular-por-tipo">
+        <div class="hk-icon"><i class="ti ti-receipt-2"></i></div>
+        <p class="hk-label">Outros Tributos &middot; Em Aberto</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c5" href="divida-ativa.html" id="hkDividaAtiva" data-endpoint="/api/divida-ativa/cache" data-field="totalGeral" data-formato="moeda" data-comando="divida-ativa:calcular">
+        <div class="hk-icon"><i class="ti ti-gavel"></i></div>
+        <p class="hk-label">Dívida Ativa &middot; Saldo Total</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c6" href="cobranca.html" id="hkCobranca" data-endpoint="/api/cobranca/cache" data-field="kpis.arrecadado" data-formato="moeda" data-comando="cobranca:calcular">
+        <div class="hk-icon"><i class="ti ti-alert-triangle"></i></div>
+        <p class="hk-label">Cobrança &middot; Arrecadado</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c1" href="cobranca-amigavel.html" id="hkCobrancaAmigavel" data-endpoint="/api/cobranca/cache-amigavel" data-field="kpis.totalNotificacoes" data-formato="numero" data-comando="cobranca:calcular-amigavel">
+        <div class="hk-icon"><i class="ti ti-speakerphone"></i></div>
+        <p class="hk-label">Cobrança Amigável &middot; Notificações</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c2" href="acao-fiscal.html" id="hkAcaoFiscal" data-endpoint="/api/acao-fiscal/cache" data-field="totalLancado" data-formato="moeda" data-comando="acao-fiscal:calcular">
+        <div class="hk-icon"><i class="ti ti-clipboard-check"></i></div>
+        <p class="hk-label">Ação Fiscal &middot; Total Lançado</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c3" href="certidoes-emitidas.html" id="hkCertidoes" data-endpoint="/api/certidoes-emitidas/cache" data-field="kpis.totalAnoAtual" data-formato="numero" data-comando="certidoes:calcular">
+        <div class="hk-icon"><i class="ti ti-certificate"></i></div>
+        <p class="hk-label">Certidões Emitidas &middot; em 2026</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c4" href="compensacoes.html" id="hkCompensacoes" data-endpoint="/api/compensacoes/cache" data-field="kpis.totalAnoAtual" data-formato="numero" data-comando="compensacoes:calcular">
+        <div class="hk-icon"><i class="ti ti-transfer"></i></div>
+        <p class="hk-label">Compensações &middot; em 2026</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c5" href="recuperacao-debitos.html" id="hkRecuperacaoDebitos" data-endpoint="/api/recuperacao-debitos/cache" data-field="kpis.totalSaldo" data-formato="moeda" data-comando="recuperacao-debitos:calcular">
+        <div class="hk-icon"><i class="ti ti-report-money"></i></div>
+        <p class="hk-label">Recuperação de Débitos &middot; Saldo Classificado</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c6" href="baixas-contabeis.html" id="hkBaixasContabeis" data-endpoint="/api/baixa-contabil/cache" data-field="kpis.totalAnoAtual" data-formato="numero" data-comando="baixa-contabil:calcular">
+        <div class="hk-icon"><i class="ti ti-file-off"></i></div>
+        <p class="hk-label">Baixas Contábeis &middot; em 2026</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+      <a class="home-kpi-card hk-c1" href="protestos.html" id="hkProtestos" data-endpoint="/api/protestos/cache" data-field="kpis.total" data-formato="numero" data-comando="protestos:calcular">
+        <div class="hk-icon"><i class="ti ti-stamp"></i></div>
+        <p class="hk-label">Protestos &middot; Ativos</p>
+        <p class="hk-value" data-hk-value>—</p>
+        <p class="hk-foot" data-hk-foot>Carregando…</p>
+        <i class="ti ti-arrow-right hk-arrow"></i>
+      </a>
+
+    </div>
+
+  </section>
+
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<script src="js/app.js?v=20261002a"></script>
+<script src="js/mock-data.js"></script>
+<script src="js/mock-api.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // Saudação por horário — mesma lógica de aplicarSaudacaoInicial() em app.js (index.html),
+  // só que aplicada aqui no título da home em vez do emptyState.
+  function saudacaoPorHorario(){
+    var hora = new Date().getHours();
+    if(hora >= 5 && hora < 12) return "Bom dia!";
+    if(hora >= 12 && hora < 18) return "Boa tarde!";
+    return "Boa noite!";
+  }
+  var saudEl = document.getElementById("homeSaudacao");
+  if(saudEl) saudEl.textContent = saudacaoPorHorario();
+
+  function getCampo(obj, caminho){
+    return caminho.split(".").reduce(function(acc, chave){
+      return (acc && acc[chave] !== undefined) ? acc[chave] : undefined;
+    }, obj);
+  }
+
+  function formatarValor(v, formato){
+    if(formato === "moeda"){
+      return "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    return Number(v).toLocaleString("pt-BR");
+  }
+
+  // Cada card busca seu próprio endpoint, de forma independente — um falhando/offline não
+  // afeta os outros. Mesmo padrão "cache-first" do resto do dash: se disponivel:false (cache
+  // ainda não calculado) ou o fetch falhar, mostra "Ainda não calculado" + o comando pra
+  // rodar, igual à mensagem que cada aba já mostra sozinha.
+  document.querySelectorAll(".home-kpi-card[data-endpoint]").forEach(function(card){
+    var endpoint = card.getAttribute("data-endpoint");
+    var campo = card.getAttribute("data-field");
+    var formato = card.getAttribute("data-formato");
+    var comando = card.getAttribute("data-comando");
+    var valorEl = card.querySelector("[data-hk-value]");
+    var footEl = card.querySelector("[data-hk-foot]");
+
+    fetch(endpoint)
+      .then(function(resp){
+        if(!resp.ok) throw new Error("status " + resp.status);
+        return resp.json();
+      })
+      .then(function(data){
+        if(data.disponivel === false){
+          if(valorEl) valorEl.textContent = "—";
+          if(footEl) footEl.innerHTML = "Ainda não calculado &middot; <code style='font-size:10px;'>php artisan " + comando + "</code>";
+          card.classList.add("hk-offline");
+          return;
+        }
+        var valor = getCampo(data, campo);
+        if(valor === undefined || valor === null){
+          if(valorEl) valorEl.textContent = "—";
+          if(footEl) footEl.textContent = "Dado indisponível.";
+          card.classList.add("hk-offline");
+          return;
+        }
+        if(valorEl) valorEl.textContent = formatarValor(valor, formato);
+        if(footEl){
+          var calc = data.calculadoEm ? new Date(data.calculadoEm).toLocaleString("pt-BR") : null;
+          footEl.textContent = calc ? ("Calculado em " + calc) : "Ver detalhes →";
+        }
+      })
+      .catch(function(){
+        if(valorEl) valorEl.textContent = "—";
+        if(footEl) footEl.innerHTML = "API offline &middot; <code style='font-size:10px;'>php artisan " + comando + "</code>";
+        card.classList.add("hk-offline");
+      });
+  });
+
+})();
+</script>
+</body>
+</html>

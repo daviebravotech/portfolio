@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resultados da Cobrança · Prefeitura de Serra Clara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Roboto:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../shared/painel.css">
+</head>
+<body>
+
+<div class="faixa-topo"><div class="in">
+  <span class="status"><i></i><span id="stAtualizado">atualizado hoje às 06:06 · automático, 1x ao dia</span></span>
+  <span class="esconde-cel">Secretaria de Finanças · Serra Clara</span>
+  <span class="esconde-cel" id="relogio"></span>
+  <span class="dir">
+    <span>demo</span>
+    <button class="bt" id="btTema" type="button">◐ Tema</button>
+    <a class="bt" href="../index.html">↩ Sair</a>
+  </span>
+</div></div>
+
+<header class="topo"><div class="in">
+  <div class="logo-bloco" data-logo-sc></div>
+  <div class="titulo-bloco">
+    <span class="sup">SECRETARIA DE FINANÇAS</span>
+    <h1>Resultados da Cobrança</h1>
+    <p>Central de Recuperação de Débitos · arrecadação por equipe, analista e tributo contra as metas</p>
+  </div>
+</div></header>
+
+<nav class="faixa-menu" aria-label="Visões"><div class="in">
+  <div class="abas" role="tablist">
+    <button class="aba" role="tab" data-aba="mes" aria-selected="true">▦ Acompanhamento do mês</button>
+    <button class="aba" role="tab" data-aba="comparativo" aria-selected="false">▥ Comparativo mensal</button>
+    <button class="aba" role="tab" data-aba="diario" aria-selected="false">▤ Evolução diária</button>
+  </div>
+  <div class="filtros">
+    <label>Mês <select id="selMes"></select></label>
+    <label id="lblRecorte" class="oculto">Recorte
+      <select id="selRecorte"><option value="direta">Cobrança Direta</option><option value="indireta">Cobrança Indireta</option><option value="ambas">Direta + Indireta</option></select>
+    </label>
+  </div>
+</div></nav>
+
+<main>
+  <div id="filtroAnalista"></div>
+
+  <!-- ================= ACOMPANHAMENTO DO MÊS ================= -->
+  <section data-painel="mes">
+    <div class="grade g3" id="metaCards"></div>
+
+    <div class="grade g2 secao">
+      <div>
+        <div class="secao-tit"><h2>Arrecadação por tributo</h2><span class="sub">Direta + Indireta</span></div>
+        <div class="card"><div class="grafico"><canvas id="gTributo"></canvas></div></div>
+      </div>
+      <div>
+        <div class="secao-tit"><h2>Acumulado do mês × meta</h2><span class="sub">Direta + Indireta</span></div>
+        <div class="card"><div class="grafico"><canvas id="gAcumulado"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="secao">
+      <div class="secao-tit"><h2>Indicadores da cobrança direta</h2><span class="sub" id="qtdAnalistas"></span></div>
+      <div class="grade g6" id="kpisDireta"></div>
+    </div>
+
+    <div class="secao">
+      <div class="secao-tit"><h2>Destaques do mês</h2></div>
+      <div class="card"><div class="grade g6" id="destaques"></div></div>
+    </div>
+
+    <div class="secao">
+      <div class="secao-tit"><h2>Cobrança direta por analista</h2><span class="sub">clique no nome para ver só a pessoa</span>
+        <span class="acoes"><button class="bt" data-exp="copiar" data-tabela="tabAnalistas">Copiar para planilha</button><button class="bt" data-exp="excel" data-tabela="tabAnalistas" data-titulo="Cobranca direta por analista">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabAnalistas" data-titulo="Cobrança direta por analista">⬇ PDF</button></span></div>
+      <div class="card"><div class="tab-wrap"><table class="tab" id="tabAnalistas"></table></div></div>
+    </div>
+
+    <div class="secao">
+      <div class="secao-tit"><h2>Cobrança indireta</h2><span class="sub">demais usuários, Internet e Código</span>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabIndireta" data-titulo="Cobranca indireta">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabIndireta" data-titulo="Cobrança indireta">⬇ PDF</button></span></div>
+      <div class="grade g2">
+        <div class="card"><div class="tab-wrap" style="max-height:330px"><table class="tab" id="tabIndireta"></table></div></div>
+        <div class="card"><h3>Arrecadação da indireta por tributo</h3><div class="grafico" style="height:290px"><canvas id="gIndTributo"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="secao">
+      <div class="secao-tit"><h2 id="titAno">Valor pago mês a mês</h2><span class="sub" id="subAno"></span></div>
+      <div class="grade g4 kpis" id="kpisAno"></div>
+      <div class="card" style="margin-top:14px"><div class="grafico"><canvas id="gAno"></canvas></div></div>
+    </div>
+
+    <div class="secao">
+      <div class="secao-tit"><h2>Últimos dias</h2><span class="sub">Direta + Indireta</span>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabUltimos" data-titulo="Ultimos dias">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabUltimos" data-titulo="Últimos dias">⬇ PDF</button></span></div>
+      <div class="card"><div class="tab-wrap livre"><table class="tab" id="tabUltimos"></table></div></div>
+    </div>
+  </section>
+
+  <!-- ================= COMPARATIVO MENSAL ================= -->
+  <section data-painel="comparativo" class="oculto">
+    <div class="grade g4 kpis" id="kpisComp"></div>
+    <p class="nota" id="notaParcial"></p>
+    <div class="grade g2 secao">
+      <div><div class="secao-tit"><h2 id="titAnoAno">Ano × ano anterior</h2><span class="sub">valor pago por mês</span></div>
+        <div class="card"><div class="grafico"><canvas id="gAnoAno"></canvas></div></div></div>
+      <div><div class="secao-tit"><h2>Ritmo acumulado por dia útil</h2><span class="sub" id="subRitmo"></span></div>
+        <div class="card"><div class="grafico"><canvas id="gRitmo"></canvas></div></div></div>
+    </div>
+    <div class="grade g2 secao">
+      <div><div class="secao-tit"><h2>Quem mais subiu</h2><span class="sub" id="subSubiu"></span>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabSubiu" data-titulo="Quem mais subiu">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabSubiu" data-titulo="Quem mais subiu">⬇ PDF</button></span></div>
+        <div class="card"><div class="tab-wrap"><table class="tab" id="tabSubiu"></table></div></div></div>
+      <div><div class="secao-tit"><h2>Quem mais caiu</h2><span class="sub" id="subCaiu"></span>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabCaiu" data-titulo="Quem mais caiu">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabCaiu" data-titulo="Quem mais caiu">⬇ PDF</button></span></div>
+        <div class="card"><div class="tab-wrap"><table class="tab" id="tabCaiu"></table></div></div></div>
+    </div>
+    <div class="grade g2 secao">
+      <div><div class="secao-tit"><h2>Conversão e ticket médio</h2><span class="sub">últimos 12 meses</span></div>
+        <div class="card"><div class="grafico"><canvas id="gConv"></canvas></div></div></div>
+      <div><div class="secao-tit"><h2>Mix de tributos</h2><span class="sub">participação no valor pago</span></div>
+        <div class="card"><div class="grafico"><canvas id="gMix"></canvas></div></div></div>
+    </div>
+    <div class="secao">
+      <div class="secao-tit"><h2>Mapa de calor — analista × mês</h2><span class="sub">valor pago · Cobrança Direta</span>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabCalor" data-titulo="Mapa de calor analista x mes">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabCalor" data-titulo="Mapa de calor — analista × mês">⬇ PDF</button></span></div>
+      <div class="card"><div class="tab-wrap"><table class="tab" id="tabCalor"></table></div></div>
+    </div>
+  </section>
+
+  <!-- ================= EVOLUÇÃO DIÁRIA ================= -->
+  <section data-painel="diario" class="oculto">
+    <div class="grade g5" id="kpisDia"></div>
+    <div class="secao">
+      <div class="secao-tit"><h2>Valor pago por dia</h2><span class="sub" id="subPagoDia"></span></div>
+      <div class="card"><div class="grafico"><canvas id="gDia"></canvas></div></div>
+    </div>
+    <div class="grade g2 secao">
+      <div><div class="secao-tit"><h2>Calendário</h2>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabDiaDia" data-titulo="Calendario">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabDiaDia" data-titulo="Calendário">⬇ PDF</button></span></div>
+        <div class="card"><div class="cal" id="calendario"></div><p class="nota">Borda verde: dia acima do necessário · borda vermelha: abaixo · hachurado: fim de semana/feriado</p></div></div>
+      <div><div class="secao-tit"><h2>Boletos gerados por dia</h2></div>
+        <div class="card"><div class="grafico"><canvas id="gBoletos"></canvas></div></div></div>
+    </div>
+    <div class="secao">
+      <div class="secao-tit"><h2>Dia a dia</h2><span class="sub" id="subDiaDia"></span>
+        <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabDiaDia" data-titulo="Dia a dia">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabDiaDia" data-titulo="Dia a dia">⬇ PDF</button></span></div>
+      <div class="card"><div class="tab-wrap"><table class="tab" id="tabDiaDia"></table></div></div>
+    </div>
+    <div class="secao">
+      <div class="secao-tit"><h2>Analistas por dia</h2><span class="sub" id="subAnDia"></span>
+        <span class="acoes"><button class="bt" id="tgValor" aria-pressed="true">Valor pago</button><button class="bt" id="tgBoletos" aria-pressed="false">Boletos gerados</button><button class="bt" data-exp="excel" data-tabela="tabAnDia" data-titulo="Analistas por dia">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabAnDia" data-titulo="Analistas por dia">⬇ PDF</button></span></div>
+      <div class="card"><div class="tab-wrap"><table class="tab" id="tabAnDia"></table></div></div>
+    </div>
+  </section>
+
+  <p class="fonte-dados" id="fonteDados"></p>
+</main>
+
+<footer class="rodape"><div class="in">
+  <div><b>Prefeitura Municipal de Serra Clara</b><br>Secretaria de Finanças · Central de Recuperação de Débitos</div>
+  <div style="text-align:right">Dados meramente ilustrativos · demonstração<br>Desenvolvido por <b>Davi Linares</b></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../shared/marca.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SerraClara — Contribuintes &amp; Dívida Ativa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- CORREÇÃO (2026-08-10): aplica a classe de tema ANTES do CSS/resto da página renderizar
+     (o script principal, js/app.js, só roda no fim do <body>) — sem isso, a página pisca
+     rápido no tema escuro (padrão do :root) antes de trocar pro claro. Mesma lógica de
+     aplicarTema() em app.js, só que adiantada; app.js continua sendo a fonte da verdade pro
+     resto da sessão (clique no botão, etc.).
+     CORREÇÃO (2026-08-10, 2ª rodada): a chave do localStorage mudou de
+     "serraclara_tema" pra "serraclara_tema_v2" — o Davi tinha clicado no toggle em
+     algum momento anterior (quando o padrão ainda era escuro), então o navegador dele já
+     tinha "dark" salvo na chave antiga, e isso sobrescrevia silenciosamente o novo padrão
+     claro. Trocar a chave dá um reset limpo pra todo mundo sem precisar limpar o navegador
+     na mão. -->
+<script>(function(){try{if(localStorage.getItem("serraclara_tema_v2")!=="dark"){document.documentElement.classList.add("theme-light");}}catch(e){document.documentElement.classList.add("theme-light");}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- CORREÇÃO (2026-08-10): Poppins adicionada como fonte do tema claro (ver
+     "html.theme-light body" em style.css); o tema escuro continua com Figtree/JetBrains
+     Mono, sem mudar nada nele. -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css?v=20261002b">
+</head>
+<body>
+
+<div class="app-shell">
+<aside class="sidebar">
+<nav class="nav-wrap">
+  <a class="tab" href="inicio.html"><i class="ti ti-home"></i>Início</a>
+  <a class="tab" href="index.html"><i class="ti ti-users"></i>Contribuintes</a>
+  <a class="tab" href="imobiliario.html"><i class="ti ti-home-dollar"></i>Imobiliário</a>
+  <a class="tab" href="mobiliario.html"><i class="ti ti-building-store"></i>Mobiliário</a>
+  <a class="tab" href="outros-tributos.html"><i class="ti ti-receipt-2"></i>Outros Tributos</a>
+  <a class="tab active" href="divida-ativa.html"><i class="ti ti-gavel"></i>Dívida Ativa</a>
+  <a class="tab" href="cobranca.html"><i class="ti ti-alert-triangle"></i>Cobrança</a>
+  <a class="tab" href="cobranca-amigavel.html"><i class="ti ti-speakerphone"></i>Cobrança Amigável</a>
+  <a class="tab" href="acao-fiscal.html"><i class="ti ti-clipboard-check"></i>Ação Fiscal</a>
+  <a class="tab" href="certidoes-emitidas.html"><i class="ti ti-certificate"></i>Certidões Emitidas</a>
+  <a class="tab" href="compensacoes.html"><i class="ti ti-transfer"></i>Compensações</a>
+  <a class="tab" href="recuperacao-debitos.html"><i class="ti ti-report-money"></i>Recuperação de Débitos</a>
+  <a class="tab" href="baixas-contabeis.html"><i class="ti ti-file-off"></i>Baixas Contábeis</a>
+  <a class="tab" href="protestos.html"><i class="ti ti-stamp"></i>Protestos</a>
+</nav>
+</aside>
+<div class="main-content">
+
+<div class="ribbon">
+  <div class="ribbon-item"><span class="rdot warn" id="ribbonApiDot"></span> API</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item"><i class="ti ti-building-bank"></i> Secretaria de Finanças &middot; Serra Clara</div>
+  <div class="ribbon-sep"></div>
+  <div class="ribbon-item" id="ribbonClock"><i class="ti ti-clock"></i> —</div>
+  <div class="ribbon-right">SerraClara</div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner" style="justify-content:center;">
+    <div style="display:flex; align-items:center; gap:16px;">
+      
+      <div>
+        <p class="brand-eyebrow">Secretaria de Finança Serra Clara  &middot; Registro Municipal</p>
+        <h1 class="brand-title">Contribuintes &amp; Dívida Ativa</h1>
+        <p class="brand-sub">Desenvolvido por Davi Linares </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CORREÇÃO (2026-08-10): cada item do menu virou uma página HTML própria (pedido do
+     Davi: "separa tudo, deixa no index os menus pra chamar as páginas" — facilita
+     manutenção, em vez de tudo dentro de um único index.html gigante com abas escondidas via
+     CSS). O menu (<nav class="nav-wrap">) agora navega de verdade entre index.html
+     (Contribuintes), imobiliario.html, mobiliario.html, outros-tributos.html,
+     divida-ativa.html, cobranca.html e acao-fiscal.html. Todas compartilham o mesmo css/style.css e
+     js/app.js — as funções de app.js checam a existência de cada elemento (ver on()/pageHas()
+     no topo do arquivo) antes de mexer nele, então rodar o mesmo app.js em páginas diferentes
+     é seguro. Mobiliário, Outros Tributos, Dívida Ativa e Cobrança continuam só placeholder
+     "em construção" — pedido do Davi pra não montar SQL/dado novo ainda, só deixar a
+     navegação pronta. -->
+
+
+<div class="wrap">
+
+    <section class="section active" id="tab-divida-ativa">
+      <div class="iptu-wrap" id="dividaAtivaWrap">
+
+        <div class="iptu-wrap-head">
+          <span class="iptu-title">Visão Geral da Dívida Ativa (Exercício <span id="daAno">—</span>)</span>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <!-- NOVO (19/08/2026, 2ª rodada) — pedido do Davi: filtro de Exercício funcional
+                 (dropdown com anos de 2005 a 2026). Populado via
+                 JS a partir dos exercícios de idadeDosDebitos (sempre "todos os exercícios",
+                 nunca filtrado) — ver montarFiltroAnoDividaAtiva() em app.js. Ao trocar, refaz
+                 SÓ os 4 blocos ano-específicos (porTributo/splitAdminJudicial/
+                 situacaoParcelas/taxaRecuperacao) via GET /api/divida-ativa/por-ano — endpoint
+                 AO VIVO, não pré-calculado (recalcular os ~56 exercícios de uma vez levaria
+                 horas). -->
+            <select id="daAnoFiltro" class="iptu-ano-filtro">
+              <option value="">Carregando anos...</option>
+            </select>
+            <span class="iptu-updated">Dados calculados em <b id="daUpdatedAt">—</b></span>
+          </div>
+        </div>
+
+        <!-- NOVO (20/08/2026, 6ª rodada) — pedido do Davi: busca por QUALQUER devedor com
+             dívida ativa (não só os 200 maiores da seção "i" mais abaixo), PJ ou PF, com
+             filtro por status e exportação em PDF/Excel — mesmo espírito da busca "Débito em
+             Guias (não inscrito)" da aba Contribuintes. Diferença: aqui é 100% sobre dado
+             pré-calculado no bat das 20h (cache-divida-ativa-devedores.json, ~37,5 mil
+             devedores, carregado sob demanda), não consulta ao vivo — testamos a busca ao
+             vivo por nome e ela levava ~95s (ver
+             investigacao-busca-devedores-divida-ativa.json), inviável pra digitar e ver na
+             hora. Ver buscarDevedorGarantirCache()/buscarDevedorRender() em app.js. -->
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Buscar Devedor</h3>
+          <p class="panel-sub" style="margin:4px 0 14px;">Busca em TODOS os devedores com dívida ativa (não só os 200 maiores) — nome, CPF ou CNPJ, PJ ou PF</p>
+          <div class="controls" style="flex-wrap:wrap; gap:10px;">
+            <input type="search" id="daBuscaDevedorInput" placeholder="Nome, CPF ou CNPJ (mínimo 3 caracteres)...">
+            <select id="daBuscaDevedorSituacao" class="iptu-ano-filtro">
+              <option value="">Todas as situações</option>
+              <option value="administrativa">Administrativa</option>
+              <option value="judicial">Judicial</option>
+              <option value="emAjuizamento">Em Ajuizamento</option>
+            </select>
+            <span class="result-count" id="daBuscaDevedorResultCount"></span>
+            <div style="display:flex; gap:10px; margin-left:auto;">
+              <button id="daBuscaDevedorPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+              <button id="daBuscaDevedorExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            </div>
+          </div>
+          <div class="table-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>CGC/CPF</th>
+                  <th>Administrativa</th>
+                  <th>Judicial</th>
+                  <th>Em Ajuizamento</th>
+                  <th>Total</th>
+                  <th>Certidões</th>
+                </tr>
+              </thead>
+              <tbody id="daBuscaDevedorBody"></tbody>
+            </table>
+            <div class="empty-filtered" id="daBuscaDevedorEmptyFiltered">Digite um nome, CPF ou CNPJ pra buscar (mínimo 3 caracteres).</div>
+          </div>
+          <p style="font-size:10.5px; color:var(--ink-dim); margin:10px 4px 0;">Dados pré-calculados no bat das 20h junto com o resto da página (cache separado, carregado só quando esta busca é usada) — mesmo saldo/metodologia dos cards abaixo. A exportação PDF/Excel traz TODOS os resultados do filtro, não só os mostrados na tela.</p>
+        </div>
+
+        <!-- a. KPIs -->
+        <div class="iptu-kpi-row">
+          <div class="iptu-kpi-card iptu-c-lancado">
+            <p class="iptu-kpi-label">Dívida Ativa Total (Exercício <span id="daKpiAnoLabel">—</span>)</p>
+            <p class="iptu-kpi-value mono" id="daTotalGeral">—</p>
+            <p class="iptu-kpi-foot" id="daTotalGeralFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-aberto">
+            <p class="iptu-kpi-label">Administrativa</p>
+            <p class="iptu-kpi-value mono" id="daAdministrativa">—</p>
+            <p class="iptu-kpi-foot" id="daAdministrativaFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-inadimplencia">
+            <p class="iptu-kpi-label">Judicial</p>
+            <p class="iptu-kpi-value mono" id="daJudicial">—</p>
+            <p class="iptu-kpi-foot" id="daJudicialFoot">&nbsp;</p>
+          </div>
+          <!-- NOVO (20/08/2026, 5ª rodada) — pedido do Davi: 3º status
+               (Administrativa/Judicial/Em Ajuizamento — ver CalcularDividaAtiva.php). -->
+          <div class="iptu-kpi-card iptu-c-cotaunica">
+            <p class="iptu-kpi-label">Em Ajuizamento</p>
+            <p class="iptu-kpi-value mono" id="daEmAjuizamento">—</p>
+            <p class="iptu-kpi-foot" id="daEmAjuizamentoFoot">&nbsp;</p>
+          </div>
+          <div class="iptu-kpi-card iptu-c-isento">
+            <p class="iptu-kpi-label">Maior Tributo</p>
+            <p class="iptu-kpi-value mono" id="daMaiorTributoValor">—</p>
+            <p class="iptu-kpi-foot" id="daMaiorTributoFoot">&nbsp;</p>
+          </div>
+          <!-- NOVO (19/08/2026, 2ª rodada) — pedido do Davi: os 4 cards acima são só do
+               exercício corrente (ou do exercício escolhido no filtro). Este 5º card soma o
+               saldoAtual de idadeDosDebitos INTEIRO (todos os ~56 exercícios, de 1970 até
+               hoje) — cálculo 100% client-side, sem custo de banco nenhum (idadeDosDebitos já
+               vem assim no cache principal). NÃO muda com o filtro de Exercício acima, de
+               propósito — ver renderDividaAtiva()/aplicarAnoDividaAtiva() em app.js. -->
+          <div class="iptu-kpi-card iptu-c-suspenso">
+            <p class="iptu-kpi-label">Dívida Ativa Total (todos os exercícios)</p>
+            <p class="iptu-kpi-value mono" id="daTotalGeralTodosExercicios">—</p>
+            <p class="iptu-kpi-foot" id="daTotalGeralTodosExerciciosFoot">&nbsp;</p>
+          </div>
+        </div>
+        <p style="font-size:10.5px; color:var(--ink-dim); margin:12px 4px 0;">"Administrativa", "Judicial" e "Em Ajuizamento" são um recorte do total do exercício selecionado no filtro acima (dbo.Parcelas.Situacao: Dívida Ativa administrativa × Ajuizada × Em Ajuizamento). O card "todos os exercícios" soma o histórico completo (1970–hoje), não muda com o filtro. Saldo calculado via ParcelasAtualizadas.VlrTotal (atualizado, não congelado) — ver nota de metodologia no rodapé desta página.</p>
+
+        <!-- b. Dívida Ativa por Tributo -->
+        <div class="panel" style="margin-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <h3 style="margin:0;">Dívida Ativa por Tributo</h3>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button id="daPorTributoBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+              <button id="daPorTributoBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            </div>
+          </div>
+          <p class="panel-sub" style="margin:4px 0 14px;">Saldo atual em dívida ativa, por tributo (ordenado do maior para o menor) — exercício selecionado no filtro acima</p>
+          <div class="chart-box" id="chartDaPorTributo" style="height:auto; min-height:120px;">
+            <p class="addr-line" style="padding:20px;">Carregando...</p>
+          </div>
+        </div>
+
+        <div class="itbi-evol-insights-row">
+          <!-- c. Administrativa x Judicial x Em Ajuizamento (donut) -->
+          <div class="panel" style="flex:1; min-width:0; margin-bottom:0;">
+            <h3 style="margin:0;">Administrativa &times; Judicial &times; Em Ajuizamento</h3>
+            <p class="panel-sub" style="margin:4px 0 14px;">Distribuição das certidões de dívida ativa por tipo</p>
+            <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+              <div style="width:170px; height:170px; flex-shrink:0;">
+                <canvas id="daAdminJudicialChart"></canvas>
+              </div>
+              <div id="daAdminJudicialLegenda" style="flex:1; min-width:180px;"></div>
+            </div>
+          </div>
+
+          <!-- g. Situação das Parcelas — NOVO (20/08/2026, 5ª rodada): 4 fatias, completando
+               Ajuizada e Em Ajuizamento (antes só Normal × Dívida Ativa administrativa). -->
+          <div class="panel" style="flex:1; min-width:0; margin-bottom:0;">
+            <h3 style="margin:0;">Situação das Parcelas</h3>
+            <p class="panel-sub" style="margin:4px 0 14px;">Normal × Dívida Ativa administrativa × Ajuizada × Em Ajuizamento (todas as parcelas, todos os exercícios)</p>
+            <div class="chart-box" id="chartDaSituacaoParcelas" style="height:auto; min-height:120px;">
+              <p class="addr-line" style="padding:20px;">Carregando...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- d. Taxa de Recuperação -->
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Taxa de Recuperação da Dívida Ativa</h3>
+          <p class="panel-sub" style="margin:4px 0 14px;">Quanto do valor lançado em dívida ativa já foi efetivamente pago</p>
+          <div class="iptu-kpi-row" style="grid-template-columns:repeat(3,1fr);">
+            <div class="iptu-kpi-card">
+              <p class="iptu-kpi-label">Lançado</p>
+              <p class="iptu-kpi-value mono" id="daRecLancado">—</p>
+            </div>
+            <div class="iptu-kpi-card">
+              <p class="iptu-kpi-label">Pago</p>
+              <p class="iptu-kpi-value mono" id="daRecPago">—</p>
+            </div>
+            <div class="iptu-kpi-card">
+              <p class="iptu-kpi-label">Taxa de Recuperação</p>
+              <p class="iptu-kpi-value mono" id="daRecTaxaPct">—</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chartDaRecuperacao" style="height:auto; min-height:80px; margin-top:10px;">
+            <p class="addr-line" style="padding:20px;">Carregando...</p>
+          </div>
+        </div>
+
+        <!-- e. Idade dos Débitos -->
+        <div class="iptu-evol-card">
+          <div class="iptu-evol-head">
+            <span class="iptu-evol-title">Idade dos Débitos</span>
+          </div>
+          <div class="da-idade-scroll">
+            <div id="daIdadeChartInner">
+              <canvas id="daIdadeChart"></canvas>
+            </div>
+          </div>
+          <p class="iptu-evol-note" id="daIdadeNote">Carregando...</p>
+        </div>
+
+        <!-- f. Débitos Passíveis de Inscrição em Dívida Ativa -->
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0;">Débitos Passíveis de Inscrição em Dívida Ativa</h3>
+          <p class="panel-sub" style="margin:4px 0 14px;">Parcelas em atraso que ainda não foram inscritas em dívida ativa (situação "Normal", já vencidas)</p>
+          <div class="iptu-kpi-row" style="grid-template-columns:repeat(2,1fr);">
+            <div class="iptu-kpi-card iptu-c-suspenso">
+              <p class="iptu-kpi-label">Saldo total passível de inscrição</p>
+              <p class="iptu-kpi-value mono" id="daPassivelTotalSaldo">—</p>
+            </div>
+            <div class="iptu-kpi-card iptu-c-suspenso">
+              <p class="iptu-kpi-label">Qtd. de parcelas</p>
+              <p class="iptu-kpi-value mono" id="daPassivelTotalParcelas">—</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chartDaPassivelPorTributo" style="height:auto; min-height:120px; margin-top:10px;">
+            <p class="addr-line" style="padding:20px;">Carregando...</p>
+          </div>
+        </div>
+
+        <!-- h. Estoque por Tributo (tabela) -->
+        <div class="panel" style="margin-top:14px;">
+          <h3 style="margin:0 0 10px;">Estoque por Tributo</h3>
+          <div class="table-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tributo</th>
+                  <th>Qtd. Parcelas</th>
+                  <th>Saldo Atual</th>
+                </tr>
+              </thead>
+              <tbody id="daEstoqueTributoBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- i. 200 Maiores Devedores -->
+        <div class="panel" style="margin-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <h3 style="margin:0;">200 Maiores Devedores</h3>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <!-- Mesmos endpoints do painel "Dívida Ativa por Tributo" acima — o PDF/Excel já
+                   inclui a seção de 200 Maiores Devedores, não precisa de exportação separada
+                   só para esta tabela (19/08/2026). -->
+              <button id="daDevedoresBaixarPdfBtn" class="itbi-export-btn">⬇ Baixar PDF</button>
+              <button id="daDevedoresBaixarExcelBtn" class="itbi-export-btn">⬇ Baixar Excel</button>
+            </div>
+          </div>
+          <div class="controls">
+            <input type="search" id="daDevedoresBusca" placeholder="Buscar por nome ou CGC/CPF...">
+            <span class="result-count" id="daDevedoresResultCount"></span>
+          </div>
+          <div class="table-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>CGC/CPF</th>
+                  <th>Saldo Atual</th>
+                  <th>Certidões</th>
+                  <!-- NOVO (04/09/2026) — coluna "Baixas" cruza com dbo.BaixaContabil (pedido
+                       do Davi); link pra aba Baixas Contábeis já filtrada por CRC (ver
+                       CalcularDividaAtiva.php pro campo crc e renderDaDevedoresTable() no app.js). -->
+                  <th>Baixas</th>
+                  <!-- NOVO (04/09/2026) — coluna "Protestos" cruza com dbo.Protestos, mesmo padrão
+                       da coluna Baixas acima. -->
+                  <th>Protestos</th>
+                </tr>
+              </thead>
+              <tbody id="daDevedoresBody"></tbody>
+            </table>
+            <div class="empty-filtered" id="daDevedoresEmptyFiltered" style="display:none;">Nenhum devedor encontrado com esse filtro.</div>
+          </div>
+        </div>
+
+        <!-- j. Rodapé — transparência de metodologia -->
+        <p class="iptu-evol-note" id="daMetodologiaFoot" style="margin-top:14px; color:var(--ink-dim); font-size:10.5px;">&nbsp;</p>
+
+      </div>
+    </section>
+
+</div>
+
+</div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<script src="js/app.js?v=20261002a"></script>
+<script src="js/mock-data.js"></script>
+<!-- DEMO (09/09/2026): página estava só o "andaime" visual (todo mundo em "—"/"Carregando...")
+     — pedido do Davi pra virar demonstração, sem precisar montar SQL/backend real ainda. Este
+     script SÓ preenche número/gráfico estático (reaproveitando o elenco fictício de
+     js/mock-data.js pra manter nome/CPF/CNPJ coerente com as outras páginas) — busca de
+     devedor, filtro de Exercício e exportação PDF/Excel continuam sem funcionar de verdade
+     (mesmo espírito dos elementos "mortos" já deixados como estão em index.html). -->
+<script>
+(function(){
+  "use strict";
+  var MD = window.MOCK_DATA;
+
+  function fmtMoney(v){ return (Number(v)||0).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }); }
+  function fmtInt(v){ return (Number(v)||0).toLocaleString("pt-BR"); }
+  function fmtPct(v){ return (Number(v)||0).toLocaleString("pt-BR", { minimumFractionDigits:1, maximumFractionDigits:1 }) + "%"; }
+  function set(id, txt){ var el = document.getElementById(id); if(el) el.textContent = txt; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function renderBarraHorizontal(containerId, linhas, fmt){
+    var el = document.getElementById(containerId);
+    if(!el) return;
+    fmt = fmt || fmtMoney;
+    var max = Math.max.apply(null, linhas.map(function(l){ return l.valor||0; })) || 1;
+    el.innerHTML = '<div style="display:flex; flex-direction:column; gap:10px;">' + linhas.map(function(l){
+      var pct = Math.max(2, (l.valor||0)/max*100);
+      return '<div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">' +
+        '<span>' + esc(l.label) + '</span><span class="mono">' + fmt(l.valor) + '</span></div>' +
+        '<div style="background:var(--line); border-radius:5px; height:9px; overflow:hidden;">' +
+        '<div style="width:' + pct + '%; height:100%; background:' + l.cor + '; border-radius:5px;"></div></div></div>';
+    }).join("") + '</div>';
+  }
+
+  var CORES = ["#4F9EFF","#00D9B5","#FFB94A","#FF5F5F","#8B5CF6","#2ECF71"];
+  var anoAtual = 2026;
+
+  set("daAno", anoAtual);
+  set("daKpiAnoLabel", anoAtual);
+  set("daUpdatedAt", "09/09/2026 20:00:00");
+
+  var selAno = document.getElementById("daAnoFiltro");
+  if(selAno){
+    selAno.innerHTML = "";
+    MD.ANOS.slice().reverse().forEach(function(ano){
+      var opt = document.createElement("option");
+      opt.value = ano; opt.textContent = "Exercício " + ano;
+      if(ano === anoAtual) opt.selected = true;
+      selAno.appendChild(opt);
+    });
+  }
+
+  // a. KPIs
+  var totalAdministrativa = 6480000 + MD.randInt(-200000, 200000);
+  var totalJudicial = 3920000 + MD.randInt(-150000, 150000);
+  var totalEmAjuizamento = 1140000 + MD.randInt(-80000, 80000);
+  var totalGeral = totalAdministrativa + totalJudicial + totalEmAjuizamento;
+  set("daTotalGeral", fmtMoney(totalGeral));
+  set("daTotalGeralFoot", "referente ao exercício " + anoAtual);
+  set("daAdministrativa", fmtMoney(totalAdministrativa));
+  set("daAdministrativaFoot", fmtPct(totalAdministrativa/totalGeral*100) + " do total");
+  set("daJudicial", fmtMoney(totalJudicial));
+  set("daJudicialFoot", fmtPct(totalJudicial/totalGeral*100) + " do total");
+  set("daEmAjuizamento", fmtMoney(totalEmAjuizamento));
+  set("daEmAjuizamentoFoot", fmtPct(totalEmAjuizamento/totalGeral*100) + " do total");
+  set("daMaiorTributoValor", "IPTU");
+  set("daMaiorTributoFoot", fmtMoney(totalGeral*0.44) + " em aberto");
+  set("daTotalGeralTodosExercicios", fmtMoney(totalGeral*3.35));
+  set("daTotalGeralTodosExerciciosFoot", "acumulado 1998–" + anoAtual);
+
+  // b. Dívida Ativa por Tributo
+  var tributosDA = ["IPTU","ISS","ITBI","TCA","Taxas Diversas"];
+  var saldosPorTributo = tributosDA.map(function(t, i){ return { tributo: t, saldo: Math.round(totalGeral * [0.44,0.27,0.13,0.09,0.07][i]) }; });
+  renderBarraHorizontal("chartDaPorTributo", saldosPorTributo.map(function(t, i){ return { label: t.tributo, valor: t.saldo, cor: CORES[i % CORES.length] }; }));
+
+  // c. Administrativa x Judicial x Em Ajuizamento (donut, contagem de certidões)
+  var qtdAdmin = 1820, qtdJud = 640, qtdEmAj = 230;
+  var totalCert = qtdAdmin + qtdJud + qtdEmAj;
+  var fatiasAdmJud = [
+    { label: "Administrativa", valor: qtdAdmin, cor: "#4F9EFF" },
+    { label: "Judicial", valor: qtdJud, cor: "#FF5F5F" },
+    { label: "Em Ajuizamento", valor: qtdEmAj, cor: "#FFB94A" }
+  ];
+  var canvasAJ = document.getElementById("daAdminJudicialChart");
+  if(canvasAJ){
+    new Chart(canvasAJ.getContext("2d"), {
+      type: "doughnut",
+      data: { labels: fatiasAdmJud.map(function(f){return f.label;}), datasets: [{ data: fatiasAdmJud.map(function(f){return f.valor;}), backgroundColor: fatiasAdmJud.map(function(f){return f.cor;}), borderWidth: 0 }] },
+      options: { plugins: { legend: { display:false } }, cutout: "68%" }
+    });
+  }
+  var legAJ = document.getElementById("daAdminJudicialLegenda");
+  if(legAJ){
+    legAJ.innerHTML = fatiasAdmJud.map(function(f){
+      var pct = f.valor/totalCert*100;
+      return '<div style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:8px;">' +
+        '<span style="width:10px; height:10px; border-radius:50%; background:' + f.cor + '; flex-shrink:0;"></span>' +
+        '<span style="flex:1;">' + f.label + '</span><span class="mono">' + fmtInt(f.valor) + ' (' + fmtPct(pct) + ')</span></div>';
+    }).join("");
+  }
+
+  // g. Situação das Parcelas (4 fatias)
+  renderBarraHorizontal("chartDaSituacaoParcelas", [
+    { label: "Normal", valor: 41800, cor: "#2ECF71" },
+    { label: "Dívida Ativa administrativa", valor: 6200, cor: "#4F9EFF" },
+    { label: "Ajuizada", valor: 2150, cor: "#FF5F5F" },
+    { label: "Em Ajuizamento", valor: 780, cor: "#FFB94A" }
+  ], fmtInt);
+
+  // d. Taxa de Recuperação
+  var recLancado = totalGeral * 3.35 + 4200000;
+  var recPago = recLancado * 0.223;
+  set("daRecLancado", fmtMoney(recLancado));
+  set("daRecPago", fmtMoney(recPago));
+  set("daRecTaxaPct", fmtPct(recPago/recLancado*100));
+  renderBarraHorizontal("chartDaRecuperacao", [
+    { label: "Pago", valor: recPago, cor: "#2ECF71" },
+    { label: "Ainda em aberto", valor: recLancado - recPago, cor: "#8892A4" }
+  ]);
+
+  // e. Idade dos Débitos
+  var faixasIdade = ["0-1 ano","1-3 anos","3-5 anos","5-10 anos","10-20 anos","20+ anos"];
+  var saldosIdade = [820000, 2340000, 1980000, 3210000, 2460000, 1180000];
+  var canvasIdade = document.getElementById("daIdadeChart");
+  if(canvasIdade){
+    canvasIdade.parentElement.style.minWidth = "560px";
+    new Chart(canvasIdade.getContext("2d"), {
+      type: "bar",
+      data: { labels: faixasIdade, datasets: [{ label: "Saldo", data: saldosIdade, backgroundColor: "#4F9EFF" }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+        scales:{ y:{ ticks:{ callback:function(v){ return (v/1e6).toFixed(1)+"mi"; } } }, x:{ grid:{ display:false } } } }
+    });
+  }
+  set("daIdadeNote", "Saldo atual em dívida ativa agrupado pela idade da inscrição (data de inscrição até " + anoAtual + ").");
+
+  // f. Débitos Passíveis de Inscrição
+  set("daPassivelTotalSaldo", fmtMoney(892000));
+  set("daPassivelTotalParcelas", fmtInt(3140));
+  renderBarraHorizontal("chartDaPassivelPorTributo", tributosDA.map(function(t, i){
+    return { label: t, valor: Math.round(892000 * [0.4,0.25,0.15,0.12,0.08][i]), cor: CORES[i % CORES.length] };
+  }));
+
+  // h. Estoque por Tributo (tabela)
+  var estoqueBody = document.getElementById("daEstoqueTributoBody");
+  if(estoqueBody){
+    estoqueBody.innerHTML = saldosPorTributo.map(function(t){
+      return "<tr><td>" + t.tributo + "</td><td>" + fmtInt(MD.randInt(400, 3200)) + "</td><td class=\"mono\">" + fmtMoney(t.saldo) + "</td></tr>";
+    }).join("");
+  }
+
+  // i. 200 Maiores Devedores (elenco fictício compartilhado — 28 contribuintes, ordenado por saldo)
+  var devedores = MD.CONTRIBUINTES.map(function(c){
+    return {
+      nome: c.nome, cgcCpf: c.doc,
+      saldoAtual: MD.randInt(3200, 210000),
+      certidoes: MD.randInt(1, 9),
+      baixas: MD.randInt(0, 3),
+      protestos: MD.randInt(0, 2)
+    };
+  }).sort(function(a,b){ return b.saldoAtual - a.saldoAtual; });
+  var devBody = document.getElementById("daDevedoresBody");
+  if(devBody){
+    devBody.innerHTML = devedores.map(function(d){
+      return "<tr><td>" + esc(d.nome) + "</td><td class=\"mono\">" + esc(d.cgcCpf) + "</td><td class=\"mono\">" + fmtMoney(d.saldoAtual) +
+        "</td><td>" + d.certidoes + "</td><td>" + (d.baixas || "—") + "</td><td>" + (d.protestos || "—") + "</td></tr>";
+    }).join("");
+  }
+  var devCount = document.getElementById("daDevedoresResultCount");
+  if(devCount) devCount.textContent = fmtInt(devedores.length) + " devedor(es) na lista (demonstração)";
+
+  // j. Rodapé
+  set("daMetodologiaFoot", "Dados de demonstração (protótipo) — valores fictícios gerados client-side em divida-ativa.html, sem fonte de dado real.");
+})();
+</script>
+</body>
+</html>

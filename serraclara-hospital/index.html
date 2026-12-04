@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indicadores Hospitalares · Serra Clara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@600;700;800&family=Roboto:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../shared/painel.css">
+<style>
+:root{--saude:#0a8db0;--saude-2:#0c527c}
+.hero-saude{background:linear-gradient(135deg,#0c527c,#0a8db0);color:#fff;border-radius:var(--raio);padding:18px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.hero-saude h2{font-size:22px;color:#fff}
+.hero-saude p{margin:4px 0 0;opacity:.9}
+.hero-saude .placar{display:flex;align-items:baseline;gap:6px;font-size:14px}
+.hero-saude .placar b{font-size:40px;line-height:1;font-family:"Open Sans",sans-serif}
+.ind{display:flex;flex-direction:column;gap:2px}
+.ind .def{font-size:11.5px;color:var(--texto-2);min-height:30px}
+.ind .val{font-size:26px;font-weight:700;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.ind .val small{font-size:13px;color:var(--texto-2);font-weight:500;margin-left:3px}
+.ind .linha{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--texto-2);flex-wrap:wrap}
+.ind canvas{height:42px!important;width:100%!important;margin:6px 0}
+.ok{color:var(--pos)}.nok{color:var(--neg)}
+.ind.fora{box-shadow:inset 0 3px 0 var(--neg),var(--sombra)}
+.ind.dentro{box-shadow:inset 0 3px 0 var(--pos),var(--sombra)}
+td.ruim{color:var(--neg);font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="faixa-topo"><div class="in">
+  <span class="status"><i></i>dados até o último mês fechado</span>
+  <span class="esconde-cel">Secretaria de Saúde · Serra Clara</span>
+  <span class="esconde-cel" id="relogio"></span>
+  <span class="dir"><span>demo</span><button class="bt" id="btTema" type="button">◐ Tema</button><a class="bt" href="../index.html">↩ Sair</a></span>
+</div></div>
+
+<header class="topo"><div class="in">
+  <div class="logo-bloco" data-logo-sc></div>
+  <div class="titulo-bloco">
+    <span class="sup" style="color:var(--saude)">SECRETARIA DE SAÚDE · HOSPITAL MUNICIPAL</span>
+    <h1>Painel de Indicadores Hospitalares</h1>
+    <p>Ocupação, permanência, segurança do paciente e experiência, mês a mês e por unidade de internação</p>
+  </div>
+</div></header>
+
+<nav class="faixa-menu" aria-label="Seções" style="background:linear-gradient(180deg,#0a8db0,#0c527c)"><div class="in"><div class="abas">
+  <a class="aba" href="#assistencia" aria-selected="true">Assistência</a>
+  <a class="aba" href="#qualidade" aria-selected="false">Qualidade e segurança</a>
+  <a class="aba" href="#experiencia" aria-selected="false">Experiência</a>
+  <a class="aba" href="#tendencias" aria-selected="false">Tendências</a>
+  <a class="aba" href="#setores" aria-selected="false">Por setor</a>
+</div></div></nav>
+
+<main>
+  <div class="hero-saude">
+    <div><h2 id="resumo"></h2><p>Metas de referência comuns no setor. Ajuste às metas do hospital, da operadora ou da acreditação (ONA, JCI).</p></div>
+    <div class="placar"><b id="placar"></b><span>indicadores<br>dentro da meta</span></div>
+  </div>
+
+  <section id="assistencia" class="secao"><div class="secao-tit"><h2>Assistência e produção</h2></div><div class="grade g4" data-grupo="assistencia"></div></section>
+  <section id="qualidade" class="secao"><div class="secao-tit"><h2>Qualidade e segurança do paciente</h2></div><div class="grade g4" data-grupo="qualidade"></div></section>
+  <section id="experiencia" class="secao"><div class="secao-tit"><h2>Experiência do paciente</h2></div><div class="grade g4" data-grupo="experiencia"></div></section>
+
+  <section id="tendencias" class="secao"><div class="secao-tit"><h2>Tendências</h2><span class="sub">últimos 12 meses</span></div>
+    <div class="grade g2">
+      <div class="card"><h3>Taxa de ocupação mensal</h3><p class="desc">Linhas tracejadas marcam a faixa da meta (75–85%)</p><div class="grafico baixo"><canvas id="gOcup"></canvas></div></div>
+      <div class="card"><h3>Saídas hospitalares por mês</h3><p class="desc">Altas, óbitos e transferências externas</p><div class="grafico baixo"><canvas id="gSaidas"></canvas></div></div>
+      <div class="card"><h3>Mortalidade e readmissão</h3><p class="desc">Percentual sobre as saídas do mês</p><div class="grafico baixo"><canvas id="gDesfecho"></canvas></div></div>
+      <div class="card"><h3>IRAS e quedas</h3><p class="desc">Eventos por 1.000 pacientes-dia</p><div class="grafico baixo"><canvas id="gSeg"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="setores" class="secao"><div class="secao-tit"><h2>Por setor</h2><span class="sub" id="subSetores"></span>
+    <span class="acoes"><button class="bt" data-exp="excel" data-tabela="tabSet" data-titulo="Indicadores por setor">⬇ Excel</button><button class="bt" data-exp="pdf" data-tabela="tabSet" data-titulo="Indicadores por unidade de internação">⬇ PDF</button></span></div>
+    <div class="card"><div class="tab-wrap livre"><table class="tab" id="tabSet"></table></div><p class="nota">Ocupação acima da meta em vermelho.</p></div>
+  </section>
+
+  <p class="fonte-dados">Dados meramente ilustrativos, gerados para demonstração. Fórmulas: ocupação = pacientes-dia ÷ leitos-dia; permanência = pacientes-dia ÷ saídas; mortalidade e readmissão sobre as saídas; IRAS e quedas por 1.000 pacientes-dia.</p>
+</main>
+
+<footer class="rodape" style="background:linear-gradient(180deg,#0c527c,#062b44)"><div class="in">
+  <div><b>Prefeitura Municipal de Serra Clara</b><br>Secretaria de Saúde · Hospital Municipal</div>
+  <div style="text-align:right">Dados meramente ilustrativos · demonstração<br>Desenvolvido por <b>Davi Linares</b></div>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../shared/marca.js"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const r = SC.rng(4112026);
+  const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  const MC = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  // 12 meses fechados terminando no mês anterior ao atual
+  const hoje = new Date();
+  const meses = [];
+  for (let k = 12; k >= 1; k--) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() - k, 1);
+    const dias = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const leitos = 180, inverno = [5, 6, 7].includes(d.getMonth()) ? 1.08 : 1;
+    const ocup = Math.min(.95, (.74 + r() * .12) * inverno);
+    const pd = Math.round(leitos * dias * ocup), saidas = Math.round(pd / (4.2 + r() * 1.3));
+    meses.push({
+      rot: MC[d.getMonth()] + '/' + String(d.getFullYear()).slice(2), mesLongo: MC[d.getMonth()] + '/' + d.getFullYear(),
+      ocupacao: pd / (leitos * dias) * 100, tmp: pd / saidas, mortalidade: (saidas * (.028 + r() * .02)) / saidas * 100,
+      readmissao: 3.2 + r() * 3, iras: 3 + r() * 3.2, quedas: .8 + r() * 1, cancelamento: 3 + r() * 4.5,
+      espera_ps: Math.round(22 + r() * 18), nps: Math.round(62 + r() * 16), saidas
+    });
+  }
+  const IND = [
+    ['assistencia', 'ocupacao', 'Taxa de ocupação', 'Pacientes-dia ÷ leitos-dia operacionais', '%', 75, 85, '75–85%'],
+    ['assistencia', 'tmp', 'Tempo médio de permanência', 'Pacientes-dia ÷ saídas (altas, óbitos e transferências)', 'dias', null, 5, '≤ 5 dias'],
+    ['assistencia', 'espera_ps', 'Tempo de espera no PS', 'Média entre a classificação de risco e o atendimento médico', 'min', null, 30, '≤ 30 min'],
+    ['assistencia', 'cancelamento', 'Cancelamento cirúrgico', 'Cirurgias canceladas ÷ cirurgias agendadas', '%', null, 5, '≤ 5%'],
+    ['qualidade', 'mortalidade', 'Mortalidade institucional', 'Óbitos ÷ saídas no mês', '%', null, 4, '≤ 4%'],
+    ['qualidade', 'readmissao', 'Readmissão em 30 dias', 'Reinternações em até 30 dias ÷ saídas', '%', null, 5, '≤ 5%'],
+    ['qualidade', 'iras', 'Densidade de IRAS', 'Infecções relacionadas à assistência por 1.000 pacientes-dia', '‰', null, 5, '≤ 5 por 1.000'],
+    ['qualidade', 'quedas', 'Quedas de pacientes', 'Quedas notificadas por 1.000 pacientes-dia', '‰', null, 1.5, '≤ 1,5 por 1.000'],
+    ['experiencia', 'nps', 'NPS do paciente', 'Promotores menos detratores, pesquisa pós-alta', 'pts', 70, null, '≥ 70']
+  ];
+  const SETORES = ['Clínica Médica', 'Clínica Cirúrgica', 'UTI Adulto', 'UTI Neonatal', 'Pediatria', 'Maternidade', 'Ortopedia', 'Cardiologia'].map((s) => {
+    const leitos = [42, 34, 20, 10, 18, 22, 16, 18][['Clínica Médica', 'Clínica Cirúrgica', 'UTI Adulto', 'UTI Neonatal', 'Pediatria', 'Maternidade', 'Ortopedia', 'Cardiologia'].indexOf(s)];
+    const uti = s.startsWith('UTI');
+    return { s, leitos, ocup: (uti ? .82 : .66) * 100 + r() * 20, tmp: uti ? 6 + r() * 4 : 3 + r() * 3, mort: uti ? 8 + r() * 8 : .5 + r() * 3, iras: uti ? 6 + r() * 6 : 1.5 + r() * 3 };
+  });
+
+  const fmt = (k, v) => (['espera_ps', 'nps'].includes(k) ? nf0 : nf1).format(v);
+  const cor = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const graf = {};
+  const grafico = (id, cfg) => {
+    if (graf[id]) graf[id].destroy();
+    if (typeof Chart === 'undefined') return;
+    Chart.defaults.color = cor('--texto-2'); Chart.defaults.borderColor = cor('--linha'); Chart.defaults.font.family = 'Roboto, system-ui, sans-serif';
+    cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false, animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 350 } }, cfg.options || {});
+    graf[id] = new Chart(document.getElementById(id), cfg);
+  };
+
+  function render() {
+    const a = meses[meses.length - 1], b = meses[meses.length - 2];
+    let dentro = 0;
+    document.querySelectorAll('[data-grupo]').forEach((g) => { g.innerHTML = ''; });
+    IND.forEach(([grupo, k, nome, def, un, min, max, metaTxt]) => {
+      const v = a[k], ok = (min === null || v >= min) && (max === null || v <= max); if (ok) dentro++;
+      const dv = v - b[k];
+      let bom; if (min !== null && max !== null) { const meio = (min + max) / 2; bom = Math.abs(v - meio) < Math.abs(b[k] - meio); } else if (max !== null) bom = dv < 0; else bom = dv > 0;
+      const el = document.createElement('div');
+      el.className = 'card ind ' + (ok ? 'dentro' : 'fora');
+      el.innerHTML = '<h3>' + nome + '</h3><div class="def">' + def + '</div><div class="val">' + fmt(k, v) + '<small>' + un + '</small></div>' +
+        '<div class="linha"><span class="' + (dv === 0 ? '' : bom ? 'ok' : 'nok') + '">' + (dv > 0 ? '▲ +' : dv < 0 ? '▼ −' : '■ ') + fmt(k, Math.abs(dv)) + ' vs mês anterior</span><span class="' + (ok ? 'ok' : 'nok') + '">● ' + (ok ? 'Dentro da meta' : 'Fora da meta') + '</span></div>' +
+        '<canvas id="sp-' + k + '"></canvas><div class="linha"><span>Meta: ' + metaTxt + '</span><span>Últimos 12 meses</span></div>';
+      document.querySelector('[data-grupo="' + grupo + '"]').appendChild(el);
+      grafico('sp-' + k, { type: 'line', data: { labels: meses.map((m) => m.rot), datasets: [{ data: meses.map((m) => m[k]), borderColor: cor('--saude'), borderWidth: 2, pointRadius: (c) => c.dataIndex === meses.length - 1 ? 3 : 0, pointBackgroundColor: cor('--saude'), tension: .35 }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmt(k, c.parsed.y) + ' ' + un } } }, scales: { x: { display: false }, y: { display: false } } } });
+    });
+    $('#resumo').textContent = 'Em ' + a.mesLongo + ', ' + dentro + ' de ' + IND.length + ' indicadores estão dentro da meta.';
+    $('#placar').textContent = dentro + '/' + IND.length;
+
+    const lbl = meses.map((m) => m.rot);
+    grafico('gOcup', { type: 'line', data: { labels: lbl, datasets: [
+      { label: 'Ocupação', data: meses.map((m) => m.ocupacao), borderColor: cor('--saude'), backgroundColor: 'rgba(10,141,176,.12)', fill: true, tension: .3, borderWidth: 2.5 },
+      { label: 'Meta máx. 85%', data: lbl.map(() => 85), borderColor: cor('--neg'), borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 },
+      { label: 'Meta mín. 75%', data: lbl.map(() => 75), borderColor: cor('--alerta'), borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }] },
+      options: { plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + nf1.format(c.parsed.y) + '%' } } }, scales: { y: { suggestedMin: 60, suggestedMax: 95, ticks: { callback: (v) => v + '%' } }, x: { grid: { display: false } } } } });
+    grafico('gSaidas', { type: 'bar', data: { labels: lbl, datasets: [{ label: 'Saídas', data: meses.map((m) => m.saidas), backgroundColor: cor('--saude'), borderRadius: 4 }] },
+      options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } } } });
+    grafico('gDesfecho', { type: 'line', data: { labels: lbl, datasets: [
+      { label: 'Readmissão', data: meses.map((m) => m.readmissao), borderColor: cor('--saude'), tension: .3, borderWidth: 2.5 },
+      { label: 'Mortalidade', data: meses.map((m) => m.mortalidade), borderColor: cor('--laranja'), tension: .3, borderWidth: 2.5 }] },
+      options: { plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + nf1.format(c.parsed.y) + '%' } } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => v + '%' } }, x: { grid: { display: false } } } } });
+    grafico('gSeg', { type: 'line', data: { labels: lbl, datasets: [
+      { label: 'IRAS', data: meses.map((m) => m.iras), borderColor: cor('--saude'), tension: .3, borderWidth: 2.5 },
+      { label: 'Quedas', data: meses.map((m) => m.quedas), borderColor: cor('--c5'), tension: .3, borderWidth: 2.5 }] },
+      options: { plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + nf1.format(c.parsed.y) + '‰' } } }, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } } });
+
+    $('#subSetores').textContent = 'último mês fechado · ' + a.mesLongo;
+    $('#tabSet').innerHTML = '<thead><tr><th>Setor</th><th>Leitos</th><th>Ocupação (%)</th><th>TMP (dias)</th><th>Mortalidade (%)</th><th>IRAS (‰ pac-dia)</th></tr></thead><tbody>' +
+      SETORES.map((x) => '<tr><td><b>' + x.s + '</b></td><td>' + x.leitos + '</td><td class="' + (x.ocup > 85 ? 'ruim' : '') + '">' + nf1.format(x.ocup) + '</td><td>' + nf1.format(x.tmp) + '</td><td>' + nf1.format(x.mort) + '</td><td>' + nf1.format(x.iras) + '</td></tr>').join('') + '</tbody>';
+  }
+
+  const abas = [...document.querySelectorAll('.aba')], secs = abas.map((a) => document.getElementById(a.getAttribute('href').slice(1)));
+  const marcar = () => { const y = scrollY + 140; let i0 = 0; secs.forEach((s, i) => { if (s && s.offsetTop <= y) i0 = i; }); abas.forEach((a, i) => a.setAttribute('aria-selected', i === i0 ? 'true' : 'false')); };
+  addEventListener('scroll', marcar, { passive: true });
+  SC.relogio($('#relogio'));
+  SC.tema($('#btTema'), 'sc_hosp_tema');
+  document.addEventListener('tema', render);
+  SC.ligarExportacoes();
+  render(); marcar();
+}
+</script>
+</body>
+</html>
