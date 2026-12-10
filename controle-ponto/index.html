@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Ponto · Gestão de RH (demonstração)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="menu" aria-label="Menu principal">
+    <div class="marca">
+      <span class="bola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 L9 10 L12.5 14 L15.5 8.5 L21 19 Z" fill="#1f9d63"/><circle cx="8" cy="7" r="3" fill="#f2b632"/></svg></span>
+      <div><b>Hospital Serra Clara</b><span>GESTÃO</span></div>
+    </div>
+    <nav>
+      <div class="grupo">▦ Administração</div>
+      <a class="item" href="#colaboradores" data-r="colaboradores">👥 Colaboradores</a>
+      <a class="item off" aria-disabled="true">🏢 Unidades</a>
+      <a class="item off" aria-disabled="true">⌚ Equipamentos</a>
+      <div class="grupo">◷ Controle de ponto</div>
+      <a class="item" href="#visao" data-r="visao">▤ Visão geral</a>
+      <a class="item" href="#escalas" data-r="escalas">🗓 Escala</a>
+      <a class="item" href="#apuracao" data-r="apuracao">✔ Apuração de Ponto</a>
+      <a class="item" href="#espelho" data-r="espelho">🧾 Espelho de Ponto</a>
+      <a class="item" href="#ocorrencias" data-r="ocorrencias">⚠ Ocorrências</a>
+    </nav>
+    <div class="rodape">Demonstração · dados fictícios<br><a href="../index.html" style="color:#fff">↩ Voltar ao portfólio</a></div>
+  </aside>
+  <div>
+    <header class="topo">
+      <button class="bt ic menu-bt" id="btMenu" aria-label="Abrir menu">☰</button>
+      <span class="org">Hospital Municipal de Serra Clara · Gestão</span>
+      <span class="dir">
+        <button class="bt sm" id="btTema" type="button">◐ Tema</button>
+        <span style="text-align:right;font-size:12px;line-height:1.2"><b>Usuário Demo</b><br><span style="color:var(--texto-3)">rh@serraclara.demo</span></span>
+        <span class="av">UD</span>
+      </span>
+    </header>
+    <main id="tela"></main>
+  </div>
+</div>
+
+<dialog id="dlgOc">
+  <form method="dialog" id="fOc">
+    <h2>Nova ocorrência</h2>
+    <label>Colaborador<select name="colab" required></select></label>
+    <label>Tipo<select name="tipo" required></select></label>
+    <label>Data<input type="date" name="data" required></label>
+    <label>Observação<textarea name="obs" rows="3" placeholder="Descreva o motivo"></textarea></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bt" value="cancel" formnovalidate>Cancelar</button><button class="bt pri" value="ok">Registrar</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../shared/marca.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

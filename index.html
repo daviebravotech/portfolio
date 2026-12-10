@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0d10,#eef1f4);--mut:light-dark(#4a525c,#a9b2bc);
 --line:light-dark(#e3e6ea,#262b33);--card:light-dark(#f4f6f8,#161a21);
---red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--black:light-dark(#0b0d10,#eef1f4)}
+--red:#e6261f;--purple:#8a3ffc;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--black:light-dark(#0b0d10,#eef1f4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -49,7 +49,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 .map{width:100%;height:auto;display:block}
 .map text{font:700 15px Figtree,sans-serif;fill:var(--ink)}
 .map .sub{font-weight:500;font-size:12.5px;fill:var(--mut)}
-@media (prefers-reduced-motion:no-preference){.map .trk{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards}.map .trk:nth-of-type(2){animation-delay:.2s}.map .trk:nth-of-type(3){animation-delay:.4s}.map .trk:nth-of-type(4){animation-delay:.6s}}
+@media (prefers-reduced-motion:no-preference){.map .trk{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards}.map .trk:nth-of-type(2){animation-delay:.2s}.map .trk:nth-of-type(3){animation-delay:.4s}.map .trk:nth-of-type(4){animation-delay:.6s}.map .trk:nth-of-type(5){animation-delay:.8s}}
 @keyframes draw{to{stroke-dashoffset:0}}
 
 /* números */
@@ -61,7 +61,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offse
 
 /* linha de estações */
 .route{position:relative;padding-left:clamp(44px,6vw,72px)}
-.route::before{content:"";position:absolute;left:clamp(14px,2vw,24px);top:10px;bottom:10px;width:10px;border-radius:5px;background:linear-gradient(var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75%)}
+.route::before{content:"";position:absolute;left:clamp(14px,2vw,24px);top:10px;bottom:10px;width:10px;border-radius:5px;background:linear-gradient(var(--red) 0 20%,var(--blue) 20% 40%,var(--amber) 40% 60%,var(--green) 60% 80%,var(--purple) 80%)}
 .stop{position:relative;padding-block:clamp(28px,4vw,56px);border-bottom:1px solid var(--line)}
 .stop:last-child{border-bottom:0}
 .stop::before{content:"";position:absolute;left:calc(-1*clamp(44px,6vw,72px) + clamp(14px,2vw,24px) - 9px);top:clamp(30px,4vw,58px);width:28px;height:28px;border-radius:50%;background:var(--bg);border:7px solid var(--c)}
@@ -111,52 +111,55 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
 <header class="band hero" id="inicio"><div class="in">
   <div>
     <h1>Painéis de dados que a gestão entende de primeira.</h1>
-    <p class="lead mut">Sou Davi Linares. Desenvolvo dashboards para a gestão pública: finanças, cobrança, regularização fiscal e saúde. Números do sistema viram indicadores claros, metas acompanhadas dia a dia e relatórios prontos para decisão.</p>
+    <p class="lead mut">Sou Davi Linares. Desenvolvo dashboards e sistemas para a gestão pública e hospitalar: finanças, cobrança, regularização fiscal, saúde e RH. Números do sistema viram indicadores claros, metas acompanhadas dia a dia e relatórios prontos para decisão.</p>
     <div class="tags">
       <span class="tag" style="--c:var(--red)">Finanças municipais</span>
       <span class="tag" style="--c:var(--blue)">Cobrança e arrecadação</span>
       <span class="tag" style="--c:var(--amber)">Regularização fiscal</span>
       <span class="tag" style="--c:var(--green)">Saúde</span>
+      <span class="tag" style="--c:var(--purple)">RH e ponto</span>
     </div>
     <div class="cta">
       <a class="btn pri" href="#projetos">Ver projetos</a>
       <a class="btn" href="#contato">Falar comigo</a>
     </div>
   </div>
-  <svg class="map" viewBox="0 0 640 460" role="img" aria-label="Mapa de metrô com quatro linhas, uma por projeto, partindo da estação Davi">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="15">
-      <path class="trk" stroke="var(--red)" d="M150 240 H230 L320 150 H560"/>
-      <path class="trk" stroke="var(--blue)" d="M150 240 H260 L290 210 H590"/>
-      <path class="trk" stroke="var(--amber)" d="M150 240 H260 L290 270 H590"/>
-      <path class="trk" stroke="var(--green)" d="M150 240 H230 L320 330 H560"/>
+  <svg class="map" viewBox="0 0 640 440" role="img" aria-label="Mapa de metrô com cinco linhas, uma por projeto, partindo da estação Davi">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="13">
+      <path class="trk" stroke="var(--red)" d="M150 240 H215 L315 140 H560"/>
+      <path class="trk" stroke="var(--blue)" d="M150 240 H250 L300 190 H590"/>
+      <path class="trk" stroke="var(--amber)" d="M150 240 H600"/>
+      <path class="trk" stroke="var(--green)" d="M150 240 H250 L300 290 H590"/>
+      <path class="trk" stroke="var(--purple)" d="M150 240 H215 L315 340 H560"/>
     </g>
-    <path d="M60 240 H150" stroke="var(--black)" stroke-width="15" stroke-linecap="round"/>
-    <g fill="var(--bg)" stroke="var(--black)" stroke-width="7">
-      <rect x="128" y="212" width="56" height="56" rx="28"/>
-      <circle cx="560" cy="150" r="15"/><circle cx="590" cy="210" r="15"/><circle cx="590" cy="270" r="15"/><circle cx="560" cy="330" r="15"/>
+    <path d="M60 240 H150" stroke="var(--black)" stroke-width="13" stroke-linecap="round"/>
+    <g fill="var(--bg)" stroke="var(--black)" stroke-width="6">
+      <rect x="128" y="214" width="52" height="52" rx="26"/>
+      <circle cx="560" cy="140" r="13"/><circle cx="590" cy="190" r="13"/><circle cx="600" cy="240" r="13"/><circle cx="590" cy="290" r="13"/><circle cx="560" cy="340" r="13"/>
     </g>
-    <text x="156" y="300" text-anchor="middle">Davi</text>
-    <text x="545" y="112" text-anchor="end">Finanças</text>
-    <text class="sub" x="545" y="130" text-anchor="end">Contribuintes e dívida ativa</text>
-    <text x="570" y="196" text-anchor="end">Cobrança</text>
-    <text x="570" y="298" text-anchor="end">REFIS</text>
-    <text x="545" y="372" text-anchor="end">Hospitalar</text>
-    <text class="sub" x="545" y="390" text-anchor="end">Indicadores de saúde</text>
+    <text x="154" y="294" text-anchor="middle">Davi</text>
+    <text x="545" y="104" text-anchor="end">Finanças</text>
+    <text class="sub" x="545" y="122" text-anchor="end">Contribuintes e dívida ativa</text>
+    <text x="572" y="176" text-anchor="end">Cobrança</text>
+    <text x="582" y="227" text-anchor="end">REFIS</text>
+    <text x="572" y="318" text-anchor="end">Hospitalar</text>
+    <text x="545" y="378" text-anchor="end">Controle de Ponto</text>
+    <text class="sub" x="545" y="396" text-anchor="end">RH, escalas e apuração</text>
   </svg>
 </div></header>
 
 <section class="band" style="padding-top:0"><div class="in">
   <div class="facts">
-    <div><b>4</b><span>painéis completos</span></div>
+    <div><b>5</b><span>sistemas completos</span></div>
     <div><b>14</b><span>páginas no painel de Finanças</span></div>
     <div><b>5</b><span>edições do REFIS comparadas</span></div>
-    <div><b>9</b><span>indicadores de saúde com meta</span></div>
+    <div><b>6</b><span>telas no Controle de Ponto</span></div>
   </div>
 </div></section>
 
 <section class="band" id="projetos"><div class="in">
   <h2>Projetos</h2>
-  <p class="mut" style="margin-top:12px">Cada linha é um painel entregue. Para divulgar, todos foram recriados para a Prefeitura de Serra Clara, uma cidade fictícia: nomes, documentos e valores são meramente ilustrativos.</p>
+  <p class="mut" style="margin-top:12px">Cada linha é um sistema entregue. Para divulgar, todos foram recriados para a Prefeitura de Serra Clara, uma cidade fictícia: nomes, documentos e valores são meramente ilustrativos.</p>
 
   <div class="route" style="margin-top:20px">
 
@@ -174,7 +177,7 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
             <li>Tema claro e escuro, e uma API simulada pronta para ser trocada pela API Laravel real</li>
           </ul>
           <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Chart.js</span><span>Laravel (API)</span><span>Exportação PDF/Excel</span></div>
-          <a class="go" href="serraclara-financas/inicio.html">Abrir o painel →</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="go" href="https://davi3103.github.io/dashdesmostracao/" target="_blank" rel="noopener">Abrir o painel →</a><a href="https://github.com/davi3103/dashdesmostracao" target="_blank" rel="noopener" style="font-weight:600">Ver o código no GitHub</a></div>
         </div>
         <div class="screen" aria-hidden="true">
           <svg viewBox="0 0 520 340">
@@ -325,6 +328,47 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
       </div>
     </article>
 
+    <article class="stop" style="--c:var(--purple)" id="ponto">
+      <div class="line-name">Linha roxa · RH e controle de ponto</div>
+      <div class="proj">
+        <div class="txt">
+          <h3 style="font-size:clamp(26px,3vw,34px)">Controle de Ponto · Gestão de RH</h3>
+          <p>Sistema de RH para hospitais e unidades de saúde: escalas de plantão, apuração do ponto, espelho de cada colaborador e ocorrências, com um painel que mostra absenteísmo, faltas e atestados contra a meta.</p>
+          <ul class="hl">
+            <li>Visão geral com absenteísmo do mês e do ano, faltas do dia, relógios sem sincronizar e status da apuração por unidade</li>
+            <li>Escalas fixas e rotativas (12x36, 6x1, 5x2) com grade do mês, legenda de turnos e fluxo de aprovação do gestor e do RH</li>
+            <li>Apuração por colaborador em calendário: OK, atraso, falta, atestado e folga, com horas trabalhadas, validação e fechamento do período</li>
+            <li>Espelho de ponto com batidas, horas extras e atrasos dia a dia, pronto para imprimir ou exportar</li>
+            <li>Ocorrências com gravidade, aprovação do RH ou do gestor e justificativa de pendências direto da apuração</li>
+          </ul>
+          <div class="stack"><span>JavaScript</span><span>Chart.js</span><span>Escalas e jornadas</span><span>Fluxo de aprovação</span><span>Exportação</span></div>
+          <a class="go" href="controle-ponto/index.html">Abrir o sistema →</a>
+        </div>
+        <div class="screen" aria-hidden="true">
+          <svg viewBox="0 0 520 340">
+            <rect width="520" height="340" fill="#f6f8fb"/>
+            <rect width="104" height="340" fill="#004299"/>
+            <circle cx="22" cy="22" r="11" fill="#ffffff"/><rect x="40" y="16" width="52" height="8" rx="4" fill="#ffffff"/>
+            <g fill="#ffffff" opacity=".45"><rect x="14" y="52" width="70" height="6" rx="3"/><rect x="14" y="70" width="60" height="6" rx="3"/><rect x="14" y="104" width="72" height="6" rx="3"/><rect x="14" y="122" width="64" height="6" rx="3"/><rect x="14" y="140" width="70" height="6" rx="3"/></g>
+            <rect x="8" y="84" width="88" height="14" rx="5" fill="#ffffff" opacity=".25"/>
+            <rect x="104" width="416" height="30" fill="#ffffff"/><rect x="118" y="11" width="150" height="8" rx="4" fill="#004299"/>
+            <rect x="118" y="44" width="170" height="11" rx="4" fill="#002f6e"/>
+            <g><rect x="118" y="66" width="92" height="52" rx="8" fill="#d9443f"/><rect x="218" y="66" width="92" height="52" rx="8" fill="#d9443f"/><rect x="318" y="66" width="92" height="52" rx="8" fill="#1f4e79"/><rect x="418" y="66" width="90" height="52" rx="8" fill="#d9443f"/>
+            <rect x="118" y="126" width="92" height="52" rx="8" fill="#1f4e79"/><rect x="218" y="126" width="92" height="52" rx="8" fill="#e8833a"/><rect x="318" y="126" width="92" height="52" rx="8" fill="#1f9d63"/><rect x="418" y="126" width="90" height="52" rx="8" fill="#14a085"/></g>
+            <g fill="#ffffff"><rect x="150" y="94" width="28" height="14" rx="3"/><rect x="250" y="94" width="28" height="14" rx="3"/><rect x="346" y="94" width="36" height="14" rx="3"/><rect x="448" y="94" width="30" height="14" rx="3"/><rect x="146" y="154" width="36" height="14" rx="3"/><rect x="246" y="154" width="36" height="14" rx="3"/><rect x="350" y="154" width="28" height="14" rx="3"/><rect x="446" y="154" width="34" height="14" rx="3"/></g>
+            <rect x="118" y="188" width="190" height="140" rx="8" fill="#ffffff"/>
+            <g><rect x="132" y="250" width="14" height="62" rx="2" fill="#d9443f"/><rect x="152" y="262" width="14" height="50" rx="2" fill="#d9443f"/><rect x="172" y="280" width="14" height="32" rx="2" fill="#1f9d63"/><rect x="192" y="258" width="14" height="54" rx="2" fill="#d9443f"/><rect x="212" y="276" width="14" height="36" rx="2" fill="#1f9d63"/><rect x="232" y="284" width="14" height="28" rx="2" fill="#1f9d63"/><rect x="252" y="270" width="14" height="42" rx="2" fill="#1f9d63"/><rect x="272" y="282" width="14" height="30" rx="2" fill="#1f9d63"/></g>
+            <path d="M130 268 H292" stroke="#1f4e79" stroke-width="2" stroke-dasharray="5 4"/>
+            <rect x="316" y="188" width="192" height="140" rx="8" fill="#ffffff"/>
+            <circle cx="412" cy="258" r="44" fill="none" stroke="#2f6fde" stroke-width="20"/>
+            <circle cx="412" cy="258" r="44" fill="none" stroke="#1f9d63" stroke-width="20" stroke-dasharray="44 277"/>
+            <circle cx="412" cy="258" r="44" fill="none" stroke="#1f4e79" stroke-width="20" stroke-dasharray="18 277" stroke-dashoffset="-44"/>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+
   </div>
 </div></section>
 
@@ -342,7 +386,7 @@ footer{padding:22px max(5vw,16px);font-size:13.5px;color:var(--mut)}
 
 <section class="band contact" id="contato"><div class="in">
   <div>
-    <h2>Precisa de um painel para sua secretaria, hospital ou empresa?</h2>
+    <h2>Precisa de um painel ou sistema para sua secretaria, hospital ou empresa?</h2>
     <p style="margin-top:14px">Conte qual decisão você quer tomar com os dados. Eu monto o painel que mostra a resposta.</p>
   </div>
   <div class="cbox">

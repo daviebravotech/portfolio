@@ -1,15 +1,16 @@
 # Portfólio — Davi Linares
 
-Portfólio de painéis de dados para a gestão pública. Os quatro painéis foram recriados
+Portfólio de painéis de dados para a gestão pública. Os painéis foram recriados
 para a **Prefeitura de Serra Clara, uma cidade fictícia**: nomes, documentos e valores
 são **meramente ilustrativos**.
 
 | Painel | Pasta | Entrada |
 |---|---|---|
-| Contribuintes & Dívida Ativa (Finanças) | `serraclara-financas/` | `inicio.html` |
+| Contribuintes & Dívida Ativa (Finanças) | repositório próprio | https://davi3103.github.io/dashdesmostracao/ |
 | Resultados da Cobrança | `serraclara-cobranca/` | `index.html` |
 | REFIS · Regularização Fiscal | `serraclara-refis/` | `login.html` |
 | Indicadores Hospitalares | `serraclara-hospital/` | `index.html` |
+| Controle de Ponto · Gestão de RH | `controle-ponto/` | `index.html` |
 
 `shared/` guarda a marca fictícia de Serra Clara, o aviso de dados ilustrativos e o
 estilo comum dos painéis de Cobrança, REFIS e Hospitalar.
