@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOL · Dashboard Executivo Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* VOICE: sóbrio e executivo, como o relatório mensal de um CFO
+   IDEA: o "book" de resultados do mês — capa com o veredito, depois os números que o sustentam
+   PICTURE: faixa de KPIs com semáforo e o gráfico de receita × orçamento no primeiro olhar
+   COLOUR and TYPE: grafite e verde-esmeralda da marca DOL, semáforo verde/âmbar/vermelho; IBM Plex Sans + Plex Mono nos números
+   LAYOUT: barra de filtros fixa, seções do book em sequência, insights no fim */
+:root{--fundo:#f4f5f2;--card:#fff;--card2:#f7f8f6;--linha:#e2e5df;--ink:#17201c;--ink2:#56615b;--ink3:#8b958f;
+--marca:#0b6e4f;--marca2:#0f8a63;--marca-esc:#0a3d2e;--acento:#e2711d;--azul:#2b6cb0;
+--verde:#1f9d55;--amarelo:#e0a400;--vermelho:#d64545;--raio:14px;--sombra:0 1px 2px rgba(10,30,20,.04),0 6px 20px rgba(10,30,20,.06);color-scheme:light}
+:root[data-tema=escuro]{--fundo:#0f1412;--card:#161d1a;--card2:#1c2521;--linha:#2a3530;--ink:#e8eeea;--ink2:#a6b3ac;--ink3:#76847c;--marca:#3cc795;--marca2:#5fd6aa;--marca-esc:#bdf0db;--sombra:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.3);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--fundo);color:var(--ink);font:14.5px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.mono,.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--marca2);outline-offset:2px}
+header.capa{background:linear-gradient(120deg,#0a3d2e 0%,#0b6e4f 60%,#13895f 100%);color:#fff}
+header.capa .in{max-width:1320px;margin:0 auto;padding:18px 24px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .sim{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center}
+.logo b{font-size:22px;letter-spacing:.04em}.logo span{display:block;font-size:11.5px;opacity:.8;letter-spacing:.08em}
+header.capa h1{font-size:22px;margin:0;font-weight:600}
+header.capa p{margin:2px 0 0;opacity:.85;font-size:13px}
+header.capa .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.bt{border:1px solid var(--linha);background:var(--card);border-radius:10px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.bt:hover{border-color:var(--marca)}
+header.capa .bt{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+header.capa .bt:hover{background:rgba(255,255,255,.22)}
+.filtros{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha)}
+.filtros .in{max-width:1320px;margin:0 auto;padding:10px 24px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
+.filtros select{border:1px solid var(--linha);border-radius:9px;padding:7px 9px;background:var(--card);font-size:13px;text-transform:none;letter-spacing:0;font-weight:500}
+.filtros .limpar{background:none;border:0;color:var(--marca);font-weight:700;cursor:pointer;padding:8px 4px}
+nav.secoes{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+nav.secoes a{flex:none;font-size:12.5px;font-weight:600;color:var(--ink2);text-decoration:none;padding:9px 10px;border-bottom:2px solid transparent}
+nav.secoes a:hover{color:var(--marca)}
+main{max-width:1320px;margin:0 auto;padding:22px 24px 90px}
+section{margin-top:30px}
+section:first-child{margin-top:0}
+h2{font-size:19px;margin:0 0 4px;font-weight:700;color:var(--marca-esc)}
+.sub{font-size:13px;color:var(--ink2);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:18px}
+.card h3{margin:0 0 2px;font-size:14.5px;font-weight:700}
+.card .d{margin:0 0 10px;font-size:12px;color:var(--ink2)}
+.grade{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.resumo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.resumo .veredito{font-size:17px;line-height:1.55}
+.resumo .veredito b{color:var(--marca-esc)}
+.placar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.placar div{border-radius:12px;padding:12px 6px;background:var(--card2)}
+.placar b{display:block;font-size:30px;font-family:"IBM Plex Mono",monospace}
+.placar span{font-size:12px;color:var(--ink2)}
+.kpi{position:relative;padding:16px 16px 14px}
+.kpi .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:600;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.kpi .l{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.kpi.sv{box-shadow:inset 4px 0 0 var(--verde),var(--sombra)}.kpi.sa{box-shadow:inset 4px 0 0 var(--amarelo),var(--sombra)}.kpi.sr{box-shadow:inset 4px 0 0 var(--vermelho),var(--sombra)}
+.sem{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;white-space:nowrap}
+.sem i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.sem.s-v i{background:var(--verde)}.sem.s-a i{background:var(--amarelo)}.sem.s-r i{background:var(--vermelho)}
+.sem.s-v{color:var(--verde)}.sem.s-a{color:#a37800}.sem.s-r{color:var(--vermelho)}
+:root[data-tema=escuro] .sem.s-a{color:var(--amarelo)}
+table.tab td .sem{margin-right:4px;vertical-align:0}
+.up{color:var(--verde)}.dn{color:var(--vermelho)}
+.grafico{position:relative;height:270px}
+.grafico.alto{height:330px}
+.tab-wrap{overflow-x:auto}
+table.tab{border-collapse:collapse;width:100%;font-size:13px}
+table.tab th{text-align:right;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);background:var(--card2);padding:9px 10px;border-bottom:1px solid var(--linha);white-space:nowrap}
+table.tab td{padding:8px 10px;border-bottom:1px solid var(--linha);text-align:right;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+table.tab th:first-child,table.tab td:first-child{text-align:left;font-family:"IBM Plex Sans",sans-serif;font-size:13px}
+table.tab tr.forte td{font-weight:700;background:var(--card2)}
+table.tab tr.sub1 td:first-child{padding-left:24px;color:var(--ink2)}
+.barra-mini{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;min-width:60px}.barra-mini i{display:block;height:100%;background:var(--marca2)}
+.insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.insights .card{border-top:4px solid var(--c)}
+.insights ul{margin:8px 0 0;padding-left:18px;display:grid;gap:8px}
+.insights li{line-height:1.45}
+.nota{font-size:12px;color:var(--ink3);margin-top:8px}
+.qualidade li b{color:var(--vermelho)}
+footer{text-align:center;color:var(--ink3);font-size:12px;padding:20px 24px 70px}
+@media(max-width:1100px){.filtros .in{grid-template-columns:repeat(4,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.g2,.g3,.resumo,.insights{grid-template-columns:minmax(0,1fr)}.filtros{position:static}}
+@media(max-width:560px){.filtros .in{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 14px}main{padding:16px 14px 90px}.g4{grid-template-columns:minmax(0,1fr)}header.capa .in{padding:16px 14px}}
+@media print{.filtros,nav.secoes,header.capa .acoes,#aviso-ilustrativo{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="capa"><div class="in">
+  <div class="logo"><span class="sim"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#0b6e4f"/><path d="M12 27 V13 h6 a7 7 0 0 1 0 14 Z" fill="#fff"/><circle cx="27.5" cy="13.5" r="3.2" fill="#e2711d"/></svg></span><div><b>DOL</b><span>GRUPO DOL · ALIMENTOS E SERVIÇOS</span></div></div>
+  <div><h1>Dashboard Executivo Financeiro</h1><p id="atualizado"></p></div>
+  <div class="acoes"><button class="bt" id="btCsv" type="button">⬇ Baixar base (CSV)</button><button class="bt" id="btPdf" type="button">⎙ Exportar PDF</button><button class="bt" id="btTema" type="button">◐ Tema</button><a class="bt" href="../index.html" style="text-decoration:none">↩ Portfólio</a></div>
+</div></header>
+
+<div class="filtros"><div class="in">
+  <label>Ano<select id="fAno"></select></label>
+  <label>Mês<select id="fMes"></select></label>
+  <label>Empresa<select id="fEmp"></select></label>
+  <label>Unidade de negócio<select id="fUn"></select></label>
+  <label>Centro de custo<select id="fCc"></select></label>
+  <label>Produto<select id="fProd"></select></label>
+  <label>Cliente<select id="fCli"></select></label>
+  <button class="limpar" id="fLimpar" type="button">Limpar</button>
+</div>
+<nav class="secoes" aria-label="Seções"><a href="#resumo">Resumo</a><a href="#kpis">Indicadores</a><a href="#evolucao">Evolução</a><a href="#caixa">Fluxo de caixa</a><a href="#resultados">Resultados</a><a href="#rankings">Rankings</a><a href="#dre">DRE comparativa</a><a href="#insights">Insights</a></nav>
+</div>
+
+<main>
+  <section id="resumo">
+    <div class="resumo">
+      <div class="card"><h2>Resumo executivo</h2><p class="sub" id="periodoTxt"></p><p class="veredito" id="veredito"></p></div>
+      <div class="card"><h3>Semáforo dos indicadores</h3><p class="d">Verde = desempenho positivo · Amarelo = atenção · Vermelho = abaixo do esperado</p><div class="placar" id="placar"></div><p class="nota" id="notaFiltro"></p></div>
+    </div>
+  </section>
+
+  <section id="kpis"><h2>Indicadores do período</h2><p class="sub">Comparação com o mesmo período do ano anterior e com o orçamento.</p><div class="grade g4" id="gKpis"></div></section>
+
+  <section id="evolucao"><h2>Evolução mensal</h2><p class="sub" id="subEvol"></p>
+    <div class="grade g2">
+      <div class="card"><h3>Receita líquida</h3><p class="d">Realizado × ano anterior × orçamento</p><div class="grafico"><canvas id="cRec"></canvas></div></div>
+      <div class="card"><h3>Custos e despesas</h3><p class="d">CMV e despesas operacionais por mês</p><div class="grafico"><canvas id="cCus"></canvas></div></div>
+      <div class="card"><h3>EBITDA e margem EBITDA</h3><p class="d">Barras em R$, linha em % da receita líquida (meta 18%)</p><div class="grafico"><canvas id="cEbt"></canvas></div></div>
+      <div class="card"><h3>Lucro líquido e margem líquida</h3><p class="d">Barras em R$, linha em % da receita líquida (meta 9%)</p><div class="grafico"><canvas id="cLl"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="caixa"><h2>Fluxo de caixa mensal</h2><p class="sub">Entradas, saídas e saldo acumulado da geração de caixa (operacional menos investimentos).</p>
+    <div class="card"><div class="grafico alto"><canvas id="cCx"></canvas></div><p class="nota">Recebimentos com prazo médio de 30 a 60 dias; fornecedores pagos no mês seguinte; despesas, impostos e investimentos no mês.</p></div>
+  </section>
+
+  <section id="resultados"><h2>Resultado por centro de custo, produto e cliente</h2><p class="sub">Semáforo por linha: orçamento para centros de custo, margem bruta para produtos e clientes.</p>
+    <div class="grade g2">
+      <div class="card"><h3>Centros de custo</h3><p class="d">Realizado × orçado</p><div class="tab-wrap"><table class="tab" id="tCc"></table></div></div>
+      <div class="card"><h3>Produtos</h3><p class="d">Receita líquida e margem bruta</p><div class="tab-wrap"><table class="tab" id="tProd"></table></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Clientes</h3><p class="d">Receita líquida, participação e margem bruta</p><div class="tab-wrap"><table class="tab" id="tCli"></table></div></div>
+  </section>
+
+  <section id="rankings"><h2>Rankings</h2><p class="sub">Os maiores e os que mais pesam no resultado.</p>
+    <div class="grade g3">
+      <div class="card"><h3>Top 10 clientes</h3><p class="d">Receita líquida no período</p><div class="grafico alto"><canvas id="rCli"></canvas></div></div>
+      <div class="card"><h3>Produtos por lucro bruto</h3><p class="d">Receita líquida menos CMV</p><div class="grafico alto"><canvas id="rProd"></canvas></div></div>
+      <div class="card"><h3>Centros de custo</h3><p class="d">Realizado × orçado</p><div class="grafico alto"><canvas id="rCc"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="dre"><h2>DRE comparativa</h2><p class="sub" id="subDre"></p>
+    <div class="card"><div class="tab-wrap"><table class="tab" id="tDre"></table></div><p class="nota" id="notaDre"></p></div>
+  </section>
+
+  <section id="insights"><h2>Insights executivos</h2><p class="sub">Gerados automaticamente a partir dos números filtrados.</p>
+    <div class="insights">
+      <div class="card" style="--c:var(--marca)"><h3>Principais conclusões</h3><ul id="iConc"></ul></div>
+      <div class="card" style="--c:var(--vermelho)"><h3>Principais riscos</h3><ul id="iRisc"></ul></div>
+      <div class="card" style="--c:var(--azul)"><h3>Oportunidades</h3><ul id="iOpo"></ul></div>
+      <div class="card" style="--c:var(--acento)"><h3>Recomendações práticas</h3><ul id="iRec"></ul></div>
+    </div>
+    <div class="card qualidade" style="margin-top:14px"><h3>Anomalias e inconsistências na base</h3><p class="d">Verificações automáticas de qualidade dos dados</p><ul id="iQual" style="margin:0;padding-left:18px;display:grid;gap:6px"></ul></div>
+  </section>
+</main>
+<footer>Grupo DOL é uma empresa fictícia. Todos os números são meramente ilustrativos, gerados para demonstração. Desenvolvido por Davi Linares.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../shared/marca.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

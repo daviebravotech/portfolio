@@ -11,6 +11,7 @@ são **meramente ilustrativos**.
 | REFIS · Regularização Fiscal | `serraclara-refis/` | `login.html` |
 | Indicadores Hospitalares | `serraclara-hospital/` | `index.html` |
 | Controle de Ponto · Gestão de RH | `controle-ponto/` | `index.html` |
+| Dashboard Executivo Financeiro · Grupo DOL (empresa fictícia) | `dol-financeiro/` | `index.html` |
 
 `shared/` guarda a marca fictícia de Serra Clara, o aviso de dados ilustrativos e o
 estilo comum dos painéis de Cobrança, REFIS e Hospitalar.
